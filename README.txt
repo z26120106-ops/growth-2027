@@ -1,12 +1,9 @@
-# 2027 Personal Growth App
+2027 Personal Growth App V6 — Cloud Sync
 
-## 文件
-- `index.html`：App 主程序
-- `manifest.webmanifest`：添加到 iPhone 主屏幕的配置
-- `sw.js`：基础离线缓存
+功能：Supabase 邮箱注册/登录、自动云端同步、跨设备读取；保留本机 localStorage 和 JSON 导出备份。
 
-## 部署
-这是独立于 kotoba-log 的新项目。请在 GitHub 新建一个独立仓库（例如 `growth-2027`），把这三个文件放在仓库根目录，再在 Settings → Pages 中选择 Deploy from a branch、main、/(root)。
+部署前必须先在 Supabase SQL Editor 执行同目录的 supabase_setup.sql。
 
-## 数据
-当前版本将数据保存在当前浏览器的 localStorage。请在「我的」页面定期导出 JSON 备份。清除浏览器数据、换浏览器或设备前先导出并保留备份。此版本尚未连接云端数据库，不承诺自动跨设备同步。
+然后把本目录全部文件上传到 GitHub Pages 仓库根目录。
+
+注意：前端使用 Supabase publishable key（可公开），数据安全由 Supabase Auth + Row Level Security 策略保护。不要把 service_role key 放进网页。
