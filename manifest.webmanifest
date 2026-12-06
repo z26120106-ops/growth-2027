@@ -1,0 +1,9 @@
+{
+  "name": "2027 Personal Growth",
+  "short_name": "成长计划",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f5ec",
+  "theme_color": "#f7f5ec",
+  "lang": "zh-CN"
+}

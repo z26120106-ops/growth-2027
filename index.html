@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ec"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<title>2027 · Personal Growth</title>
+<style>
+:root{--bg:#f7f5ec;--ink:#263b32;--muted:#85867e;--green:#4e8068;--line:#e9e7df;--white:#fff;--jp:#e6f0e2;--code:#e6eaf8;--en:#f3ebd9;--fun:#f2e4ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#303a34;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:90px}
+header{padding:28px 22px 12px}.eyebrow{font-size:13px;letter-spacing:1.5px;color:#52645a}.hello{font-size:32px;font-weight:800;color:#294c3d;margin:14px 0 4px}.tagline{font-size:18px;color:#77736d}.datebox{background:#eeeee6;border-radius:16px;padding:10px 13px;text-align:center;min-width:92px}
+.wrap{padding:10px 16px 20px;max-width:680px;margin:auto}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px}.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0}.day{border:0;border-radius:18px;background:#efeee6;padding:10px 2px;color:#55564f;font-size:12px}.day b{display:block;font-size:12px;margin-bottom:5px}.day.active{background:var(--green);color:white}.panel{background:#fff;border:1px solid var(--line);border-radius:22px;padding:16px;margin:14px 0;box-shadow:0 3px 14px #263b3208}.panelhead{display:flex;justify-content:space-between;align-items:center;font-weight:750;font-size:18px;margin-bottom:12px}.task{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #f0efe9}.task input{width:21px;height:21px;accent-color:var(--green)}.taskmain{flex:1}.task small{display:block;color:var(--muted);margin-top:3px}.tasktime{font-size:13px;color:var(--muted)}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.tile{border:0;border-radius:22px;min-height:112px;text-align:left;padding:17px;color:#303a34;display:flex;flex-direction:column;justify-content:center;gap:8px}.tile .ico{font-size:29px}.tile strong{font-size:22px}.tile small{color:#77766f;font-size:13px}.jp{background:var(--jp)}.code{background:var(--code)}.en{background:var(--en)}.fun{background:var(--fun)}.progressgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.progressgrid b{font-size:19px;display:block;margin:4px 0}.bar{height:7px;border-radius:9px;background:#e5e4dc;overflow:hidden}.bar i{display:block;height:100%;background:var(--green);border-radius:9px}.nav{position:fixed;bottom:0;left:0;right:0;background:#fffF;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:10px 8px calc(10px + env(safe-area-inset-bottom));backdrop-filter:blur(12px);z-index:5}.nav button{border:0;background:none;color:#888;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px}.nav button b{font-size:22px}.nav button.active{color:var(--green);font-weight:700}
+button,.btn{cursor:pointer}button.primary,.btn{border:0;border-radius:12px;background:var(--green);color:white;padding:10px 14px;font-weight:650}button.secondary{border:1px solid var(--line);background:#fff;color:#42564a;border-radius:12px;padding:9px 12px}.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}.muted{color:var(--muted);font-size:13px}.section{font-size:22px;font-weight:800;margin:8px 0 4px}.module{background:white;border:1px solid var(--line);border-radius:18px;padding:14px;margin:10px 0}.module h3{margin:0;font-size:18px}.module p{color:var(--muted);font-size:13px;margin:5px 0 10px}.field{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font:inherit;margin:5px 0 12px}.listitem{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #f0efe9}.listitem input{accent-color:var(--green);width:19px;height:19px}.hidden{display:none!important}.pill{font-size:12px;border-radius:99px;padding:5px 9px;background:#edf3ed;color:#4e8068}.tabs{display:flex;gap:7px;overflow:auto;margin:12px 0}.tabs button{white-space:nowrap}.empty{padding:18px;text-align:center;color:var(--muted);background:#f7f6f0;border-radius:14px}.footnote{font-size:12px;color:#888;margin:12px 2px}
+@media(min-width:600px){header,.wrap{padding-left:28px;padding-right:28px}.hello{font-size:38px}}
+</style></head>
+<body>
+<div id="app"></div>
+<nav class="nav">
+<button data-nav="home" class="active"><b>◆</b>首页</button>
+<button data-nav="add"><b>＋</b>添加</button>
+<button data-nav="stats"><b>▥</b>统计</button>
+<button data-nav="me"><b>●</b>我的</button>
+</nav>
+<script>
+const JAVA=[["入门",10],["语法",24],["判断",5],["选择",2],["循环",13],["数组",13],["方法",5],["原理",5],["算法训练",6],["面向对象",9],["面向对象原理",3],["面向对象进阶",7],["面向对象高级",21],["常见API（一）",10],["阶段项目",11],["常见API（二）",4]];
+const C=[["入门",6],["核心语法",23],["运算符",17],["流程控制语句",25],["循环高级",11],["函数",12],["数组",19],["指针",5],["指针高级",14],["字符串",6],["结构体",7],["共用体",3],["动态内存分配",8],["文件",9]];
+const BASE={started:{},completed:{},todos:{},english:[],interests:{电影:[],电视剧:[],书籍:[]},notes:[],dailyLogs:{}};
+let state=load(),page="home",sub="";let selectedDate=iso(new Date());\nObject.values(state.interests||{}).forEach(a=>a.forEach(x=>{if(typeof x.completed!=="boolean")x.completed=x.status==="已完成";}));
+function load(){try{return {...BASE,...JSON.parse(localStorage.getItem("growth2027")||"{}")}}catch(e){return structuredClone(BASE)}}
+function save(){localStorage.setItem("growth2027",JSON.stringify(state))}
+function iso(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function count(key){return (state.completed[key]||[]).length}
+function done(key,id){let a=state.completed[key]||[];state.completed[key]=a.includes(id)?a.filter(x=>x!==id):[...a,id];save();render()}
+function start(key){let v=document.getElementById("startdate-"+key)?.value||selectedDate;state.started[key]=v;save();render()}
+function pct(key,total){return Math.round(count(key)/total*100)||0}
+function moduleCard(key,title,desc){let s=state.started[key];return `<div class="module"><div class="row"><h3>${title}</h3><span class="pill">${s?"已开始":"未开始"}</span></div><p>${desc}${s?" · 开始日期："+s:""}</p>${s?`<button class="secondary" onclick="openSub('${key}')">查看课程与进度</button> <button class="secondary" onclick="pause('${key}')">暂停</button>`:`<div class="row"><input class="field" style="width:auto;flex:1;margin:0" type="date" id="startdate-${key}" value="${selectedDate}"><button class="primary" onclick="start('${key}')">开始学习</button></div>`}</div>`}
+function pause(k){delete state.started[k];save();render()}
+function openSub(k){sub=k;page="detail";render()}
+function tasksForDate(date){
+ let a=[];
+ const add=(id,group,name,detail,time)=>a.push({id,group,name,detail,time});
+ if(state.started["大家的日语"])add("minna","日语","大家的日语","自主安排课程","自主");
+ if(state.started.N3){let n=count("N3");if(n<41)add("N3-"+n,"日语","N3：视频讲解 "+(n+1),"共41个视频","按需")}
+ for(let k of ["N2","N1"])if(state.started[k]){
+  let v=k==="N2"?30:23,ex=count(k+"-video"),q=count(k+"-exam"),r=count(k+"-read");
+  if(ex<v)add(k+"-video-"+ex,"日语",k+"：视频讲解 "+(ex+1),"先完成视频课程","按需");
+  else {let exTotal=k==="N2"?21:21,readTotal=k==="N2"?114:70;
+   if(q<exTotal)add(k+"-exam-"+q,"日语",k+"：真题讲解 "+(q+1),"理想每日1套","1套");
+   if(r<readTotal)add(k+"-read-"+r,"日语",k+"：阅读讲解 "+(r+1),"理想每日"+(k==="N2"?5:3)+"题",k==="N2"?"5题":"3题");
+  }
+ }
+ if(state.started["键盘练习"])add("keyboard","编程","键盘练习","理想每日20分钟","20分钟");
+ for(let k of ["Java","C语言"])if(state.started[k])add(k,"编程",k+"：至少完成2小节","今日最低目标","2小节");
+ return a;
+}
+function render(){
+ const app=document.getElementById("app");
+ let content="";
+ if(page==="home")content=home();
+ else if(page==="detail")content=detail();
+ else if(page==="add")content=addPage();
+ else if(page==="stats")content=stats();
+ else if(page==="me")content=me();
+ else content=home();
+ app.innerHTML=content;
+ document.querySelectorAll("[data-nav]").forEach(b=>{b.classList.toggle("active",b.dataset.nav===page);b.onclick=()=>{page=b.dataset.nav;render()}})
+}
+function home(){
+ let d=new Date(selectedDate+"T12:00:00"),wd=["周日","周一","周二","周三","周四","周五","周六"][d.getDay()];
+ let week=Array.from({length:7},(_,i)=>{let x=new Date(d);x.setDate(d.getDate()-((d.getDay()+6)%7)+i);return x});
+ let tasks=tasksForDate(selectedDate),custom=state.todos[selectedDate]||[];
+ let completed=tasks.filter(t=>(state.dailyLogs[selectedDate]||[]).includes(t.id)).length+custom.filter(t=>t.done).length;
+ return `<header><div class="eyebrow">2027 · PERSONAL GROWTH</div><div class="topline"><div><div class="hello">早上好！ 🌱</div><div class="tagline">慢慢来，也是 在前进。</div></div><div class="datebox">▣ ${selectedDate.slice(5).replace("-"," / ")}<br>${wd}</div></div></header><main class="wrap">
+ <div class="week">${week.map(x=>`<button class="day ${iso(x)===selectedDate?"active":""}" onclick="selectedDate='${iso(x)}';render()"><b>${["周日","周一","周二","周三","周四","周五","周六"][x.getDay()]}</b>${iso(x).slice(5).replace("-","/")}</button>`).join("")}</div>
+ <section class="panel"><div class="panelhead"><span>✔ 今日学习任务</span><span style="color:var(--green);font-size:14px">${completed} / ${tasks.length+custom.length} 已完成</span></div>
+ ${tasks.length+custom.length?tasks.map(t=>`<label class="task"><input type="checkbox" ${((state.dailyLogs[selectedDate]||[]).includes(t.id))?"checked":""} onchange="toggleDaily('${t.id}')"><span class="taskmain">${esc(t.name)}<small>${esc(t.detail)}</small></span><span class="tasktime">${esc(t.time)}</span></label>`).join("")+custom.map((t,i)=>`<label class="task"><input type="checkbox" ${t.done?"checked":""} onchange="toggleCustom(${i})"><span class="taskmain">${esc(t.name)}<small>自定义任务</small></span></label>`).join(""):`<div class="empty">还没有开始学习模块。进入日语或编程，点击「开始学习」后，任务会出现在这里。</div>`}
+ </section>
+ <div class="grid">
+ <button class="tile jp" onclick="page='japanese';render()"><span class="ico">▤</span><strong>日语　›</strong><small>单词 / 语法 / 听力</small></button>
+ <button class="tile code" onclick="page='coding';render()"><span class="ico">〈/〉</span><strong>编程　›</strong><small>Java / C语言</small></button>
+ <button class="tile en" onclick="page='english';render()"><span class="ico">◎</span><strong>英语　›</strong><small>学习记录</small></button>
+ <button class="tile fun" onclick="page='interests';render()"><span class="ico">▣</span><strong>兴趣　›</strong><small>电影 / 电视 / 书籍</small></button></div>
+ <section class="panel"><div class="panelhead">▥ 学习进度 <span class="muted" onclick="page='stats';render()">查看全部 ›</span></div><div class="progressgrid">${[['日语',japanesePct()],['编程',codingPct()],['英语',englishPct()],['兴趣',interestPct()]].map(([n,v])=>`<div>${n}<b>${v}%</b><div class="bar"><i style="width:${v}%"></i></div></div>`).join("")}</div></section>
+ </main>`;
+}
+function toggleDaily(id){let a=state.dailyLogs[selectedDate]||[];state.dailyLogs[selectedDate]=a.includes(id)?a.filter(x=>x!==id):[...a,id];save();render()}
+function toggleCustom(i){state.todos[selectedDate][i].done=!state.todos[selectedDate][i].done;save();render()}
+function japanesePct(){let total=50+41+30+21+114+23+21+70,doneN=count("大家的日语")+count("N3")+count("N2-video")+count("N2-exam")+count("N2-read")+count("N1-video")+count("N1-exam")+count("N1-read");return Math.round(doneN/total*100)}
+function codingPct(){return Math.round((count("Java")+count("C语言"))/(148+165)*100)}
+function englishPct(){return Math.min(100,state.english.length*5)}
+function interestPct(){let all=Object.values(state.interests).flat();return all.length?Math.round(all.filter(x=>x.status==="已完成").length/all.length*100):0}
+function japanese(){return `<main class="wrap"><div class="section">日语学习 🇯🇵</div><p class="muted">单词、课程与听力，按自己的节奏推进。</p><div class="module"><h3>单词</h3><p>每日理想目标30个 · 不设置进度条</p><button class="secondary" onclick="sub='vocab';page='detail';render()">记录今日单词</button></div>${moduleCard("大家的日语","大家的日语","共50课 · 自主安排学习进度")}${moduleCard("N3","N3","41个视频讲解 · 勾选完成后自动统计")}${moduleCard("N2","N2","30个视频 · 21套真题 · 114个阅读题")}${moduleCard("N1","N1","23个视频 · 21套真题 · 70个阅读题")}<div class="module"><h3>听力</h3><p>自由记录学习日期、材料和时长 · 无进度条</p><button class="secondary" onclick="sub='listening';page='detail';render()">进入听力记录</button></div></main>`}
+function coding(){return `<main class="wrap"><div class="section">编程学习 💻</div><p class="muted">先选择开始日期，才会生成每日任务。</p>${moduleCard("键盘练习","键盘练习","每日理想20分钟 · 无进度条")}${moduleCard("Java","Java","14章 · 148小节 · 每日至少2小节")}${moduleCard("C语言","C语言","14个模块 · 165小节 · 每日至少2小节")}</main>`}
+function detail(){
+ if(sub==="vocab"||sub==="listening")return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button><div class="section">${sub==="vocab"?"单词记录":"听力记录"}</div><input class="field" id="noteTitle" placeholder="${sub==="vocab"?"单词或短语":"听力材料名称"}"><textarea class="field" id="noteText" placeholder="学习备注、内容或时长"></textarea><button class="primary" onclick="saveNote('${sub}')">保存记录</button>${state.notes.filter(x=>x.type===sub).map(x=>`<div class="module"><b>${esc(x.title)}</b><p>${esc(x.text)}</p></div>`).join("")}</main>`;
+ let isLang=["N3","N2","N1","大家的日语"].includes(sub),arr=sub==="Java"?JAVA:sub==="C语言"?C:[];
+ if(sub==="N3")return checklistPage("N3",41,"视频讲解");
+ if(sub==="大家的日语")return checklistPage("大家的日语",50,"课程");
+ if(sub==="N2"||sub==="N1")return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button><div class="section">${sub}学习</div>${checklistPageInner(sub+"-video",sub==="N2"?30:23,"视频讲解")}${count(sub+"-video")>=(sub==="N2"?30:23)?checklistPageInner(sub+"-exam",21,"真题讲解"): `<div class="empty">完成全部视频后，解锁真题和阅读任务。</div>`}${count(sub+"-video")>=(sub==="N2"?30:23)?checklistPageInner(sub+"-read",sub==="N2"?114:70,"阅读题讲解"):""}</main>`;
+ return `<main class="wrap"><button class="secondary" onclick="page='coding';render()">← 返回编程</button><div class="section">${sub}课程目录</div><p class="muted">勾选已完成的小节，进度会自动保存。</p>${arr.map(([name,n],i)=>{let key=sub+"-"+i;return `<div class="module"><div class="row"><b>${name}</b><span class="muted">${count(key)} / ${n}</span></div><div class="bar"><i style="width:${pct(key,n)}%"></i></div><div class="listitem"><span class="muted">完成小节：</span>${Array.from({length:n},(_,j)=>`<label style="display:inline-flex;align-items:center;margin:5px;font-size:13px"><input type="checkbox" ${((state.completed[key]||[]).includes(j+1))?"checked":""} onchange="done('${key}',${j+1})"> ${j+1}</label>`).join("")}</div></div>`}).join("")}<div class="panel"><b>总进度：${count(sub)} / ${sub==="Java"?148:165} 小节</b><div class="bar"><i style="width:${pct(sub,sub==="Java"?148:165)}%"></i></div></div></main>`;
+}
+function checklistPage(k,n,label){return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button>${checklistPageInner(k,n,label)}</main>`}
+function checklistPageInner(k,n,label){let doneN=count(k);return `<div class="module"><div class="row"><h3>${k.replace("-video","").replace("-exam","").replace("-read","")} · ${label}</h3><b>${doneN}/${n}</b></div><div class="bar"><i style="width:${Math.round(doneN/n*100)}%"></i></div>${Array.from({length:n},(_,i)=>`<label class="listitem"><input type="checkbox" ${((state.completed[k]||[]).includes(i+1))?"checked":""} onchange="done('${k}',${i+1})"><span>${label} ${i+1}</span></label>`).join("")}</div>`}
+function saveNote(type){state.notes.push({type,title:document.getElementById("noteTitle").value,text:document.getElementById("noteText").value,date:selectedDate});save();render()}
+function addPage(){return `<main class="wrap"><div class="section">添加记录 ＋</div><div class="module"><h3>添加今日任务</h3><input class="field" id="newTask" placeholder="例如：复习日语单词"><button class="primary" onclick="addTask()">添加到今日 To-do</button></div><div class="module"><h3>添加英语学习记录</h3><input class="field" id="engTitle" placeholder="学习内容"><textarea class="field" id="engText" placeholder="阅读、听力、影视精听等"></textarea><button class="primary" onclick="addEnglish()">保存英语记录</button></div><div class="module"><h3>添加兴趣收藏</h3><select class="field" id="interestType"><option>电影</option><option>电视剧</option><option>书籍</option></select><input class="field" id="interestName" placeholder="作品名称"><button class="primary" onclick="addInterest()">添加收藏</button></div></main>`}
+function addTask(){let n=document.getElementById("newTask").value.trim();if(!n)return;(state.todos[selectedDate]??=[]).push({name:n,done:false});save();page="home";render()}
+function addEnglish(){let n=document.getElementById("engTitle").value.trim();if(!n)return;state.english.push({name:n,text:document.getElementById("engText").value,date:selectedDate});save();page="english";render()}
+function addInterest(){let t=document.getElementById("interestType").value,n=document.getElementById("interestName").value.trim();if(!n)return;state.interests[t].push({name:n,status:"想看/想读"});save();page="interests";render()}
+function english(){return `<main class="wrap"><div class="section">英语学习 📖</div><p class="muted">自由记录，不强制安排每日任务。</p><button class="primary" onclick="page='add';render()">＋ 添加学习记录</button>${state.english.map(x=>`<div class="module"><b>${esc(x.name)}</b><p>${esc(x.date)} · ${esc(x.text)}</p></div>`).join("")||'<div class="empty">还没有英语学习记录。</div>'}</main>`}
+let interestCategory="",interestShelf="active";
+function interests(){return `<main class="wrap"><div class="section">兴趣收藏 ✨</div><p class="muted">先选择分类，再在对应分类中添加作品。</p>${Object.entries(state.interests).map(([t,items])=>`<button class="module" style="display:block;width:100%;text-align:left;color:inherit" onclick="openInterestCategory('${t}')"><div class="row"><h3>${t}</h3><span class="pill">${items.filter(x=>x.completed).length} 已完成 · ${items.filter(x=>!x.completed).length} 待看</span></div><p>${items.length?items.map(x=>esc(x.name)).slice(0,3).join("、")+(items.length>3?"……":""):"还没有收藏。"}</p><div class="muted">进入${t}收藏夹 ›</div></button>`).join("")}</main>`}
+function openInterestCategory(t){interestCategory=t;interestShelf="active";page="interestCategory";render()}
+function interestCategoryPage(){let t=interestCategory,items=state.interests[t]||[],active=items.filter(x=>!x.completed),finished=items.filter(x=>x.completed);return `<main class="wrap"><button class="secondary" onclick="page='interests';render()">← 返回兴趣收藏</button><div class="section">${t}收藏</div><div class="tabs"><button class="${interestShelf==="active"?"primary":"secondary"}" onclick="interestShelf='active';render()">待看 / 待读（${active.length}）</button><button class="${interestShelf==="finished"?"primary":"secondary"}" onclick="interestShelf='finished';render()">已看完 / 已读完（${finished.length}）</button></div>${(interestShelf==="active"?active:finished).map(x=>{let i=items.indexOf(x);return `<div class="module"><div class="row" style="justify-content:flex-start"><input aria-label="标记完成" type="checkbox" style="width:21px;height:21px;accent-color:var(--green)" ${x.completed?"checked":""} onchange="toggleInterestDone('${t}',${i})"><b style="flex:1">${esc(x.name)}</b><button class="secondary" onclick="deleteInterest('${t}',${i})">删除</button></div></div>`}).join("")||`<div class="empty">${interestShelf==="active"?"这里还没有待看/待读作品。":"还没有已完成的作品。"}</div>`}${interestShelf==="active"?`<div class="module"><h3>添加${t}</h3><input class="field" id="categoryInterestName" placeholder="输入${t}名称"><button class="primary" onclick="addInterestToCategory()">＋ 添加${t}</button></div>`:""}</main>`}
+function addInterestToCategory(){let n=document.getElementById("categoryInterestName").value.trim();if(!n)return;state.interests[interestCategory].push({name:n,status:"想看/想读",completed:false});save();render()}
+function toggleInterestDone(t,i){let x=state.interests[t][i];x.completed=!x.completed;interestShelf=x.completed?"finished":"active";save();render()}
+function setInterestStatus(t,i,v){state.interests[t][i].status=v;save();render()}function deleteInterest(t,i){state.interests[t].splice(i,1);save();render()}
+
+function stats(){return `<main class="wrap"><div class="section">学习统计</div><div class="panel"><h3>四个方向的总体进度</h3>${[['日语',japanesePct()],['编程',codingPct()],['英语',englishPct()],['兴趣',interestPct()]].map(([n,v])=>`<div style="margin:16px 0"><div class="row"><b>${n}</b><b>${v}%</b></div><div class="bar"><i style="width:${v}%"></i></div></div>`).join("")}</div><div class="panel"><b>已启动模块</b><p class="muted">${Object.entries(state.started).map(([k,v])=>k+"（"+v+"）").join("、")||"尚未启动"}</p></div></main>`}
+function me(){return `<main class="wrap"><div class="section">我的设置</div><div class="module"><h3>数据备份与恢复</h3><p>定期导出备份文件。更换手机或浏览器时，可导入恢复。</p><button class="primary" onclick="backup()">导出数据备份</button> <label class="btn">导入备份<input type="file" accept="application/json" hidden onchange="restore(event)"></label></div><div class="module"><h3>学习模块管理</h3><p>开始学习日期独立记录；暂停后不再生成新任务，已完成进度会保留。</p></div><p class="footnote">数据目前保存在此设备的浏览器中。请定期导出备份；清除浏览器数据可能导致本机数据丢失。</p></main>`}
+function backup(){let b=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="2027-growth-backup.json";a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{state={...BASE,...JSON.parse(r.result)};save();alert("备份恢复成功");render()}catch(err){alert("文件格式不正确")}};r.readAsText(f)}
+function render(){const app=document.getElementById("app");let content=page==="home"?home():page==="japanese"?japanese():page==="coding"?coding():page==="english"?english():page==="interests"?interests():page==="interestCategory"?interestCategoryPage():page==="detail"?detail():page==="add"?addPage():page==="stats"?stats():me();app.innerHTML=content;document.querySelectorAll("[data-nav]").forEach(b=>{b.classList.toggle("active",b.dataset.nav===page);b.onclick=()=>{page=b.dataset.nav;render()}})}
+render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script></body></html>
