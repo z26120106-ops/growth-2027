@@ -25,7 +25,8 @@ button,.btn{cursor:pointer}button.primary,.btn{border:0;border-radius:12px;backg
 const JAVA=[["入门",10],["语法",24],["判断",5],["选择",2],["循环",13],["数组",13],["方法",5],["原理",5],["算法训练",6],["面向对象",9],["面向对象原理",3],["面向对象进阶",7],["面向对象高级",21],["常见API（一）",10],["阶段项目",11],["常见API（二）",4]];
 const C=[["入门",6],["核心语法",23],["运算符",17],["流程控制语句",25],["循环高级",11],["函数",12],["数组",19],["指针",5],["指针高级",14],["字符串",6],["结构体",7],["共用体",3],["动态内存分配",8],["文件",9]];
 const BASE={started:{},completed:{},todos:{},english:[],interests:{电影:[],电视剧:[],书籍:[]},notes:[],dailyLogs:{}};
-let state=load(),page="home",sub="";let selectedDate=iso(new Date());\nObject.values(state.interests||{}).forEach(a=>a.forEach(x=>{if(typeof x.completed!=="boolean")x.completed=x.status==="已完成";}));
+let state=load(),page="home",sub="";let selectedDate=iso(new Date());
+Object.values(state.interests||{}).forEach(a=>a.forEach(x=>{if(typeof x.completed!=="boolean")x.completed=x.status==="已完成";}));
 function load(){try{return {...BASE,...JSON.parse(localStorage.getItem("growth2027")||"{}")}}catch(e){return structuredClone(BASE)}}
 function save(){localStorage.setItem("growth2027",JSON.stringify(state))}
 function iso(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
@@ -40,6 +41,7 @@ function openSub(k){sub=k;page="detail";render()}
 function tasksForDate(date){
  let a=[];
  const add=(id,group,name,detail,time)=>a.push({id,group,name,detail,time});
+ add("vocab-30","日语","单词：每日30个","理想目标30个 · 不设置进度条","30个");
  if(state.started["大家的日语"])add("minna","日语","大家的日语","自主安排课程","自主");
  if(state.started.N3){let n=count("N3");if(n<41)add("N3-"+n,"日语","N3：视频讲解 "+(n+1),"共41个视频","按需")}
  for(let k of ["N2","N1"])if(state.started[k]){
