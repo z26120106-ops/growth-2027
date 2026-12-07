@@ -1,8 +1,9 @@
-2027 Personal Growth App V8 — Movie Posters + Cloud Sync
+2027 Personal Growth App V9 — iPhone Poster Upload Fix + Cloud Sync
 
 本版本在 V7 基础上增加：
 - 电影/电视剧/书籍收藏卡片左侧竖版海报区域。
-- 点击海报框可从 iPhone 相册选择图片；图片自动压缩后绑定到对应作品。
+- 修复 iPhone 上海报选择器无法触发的问题：图片选择输入框覆盖整个海报区域，点击即可打开相册/文件选择器。
+- 图片自动压缩后绑定到对应作品。
 - 可更换或移除海报；作品原有待看/已完成状态、名称和删除功能保留。
 - 海报数据与兴趣收藏一起写入现有 growth2027_data 云端 JSON，登录后随原有自动同步流程同步。
 
