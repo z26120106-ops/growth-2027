@@ -1,12 +1,9 @@
-2027 Personal Growth App V9 — iPhone Poster Upload Fix + Cloud Sync
+2027 Personal Growth App V6 — Cloud Sync
 
-本版本在 V7 基础上增加：
-- 电影/电视剧/书籍收藏卡片左侧竖版海报区域。
-- 修复 iPhone 上海报选择器无法触发的问题：图片选择输入框覆盖整个海报区域，点击即可打开相册/文件选择器。
-- 图片自动压缩后绑定到对应作品。
-- 可更换或移除海报；作品原有待看/已完成状态、名称和删除功能保留。
-- 海报数据与兴趣收藏一起写入现有 growth2027_data 云端 JSON，登录后随原有自动同步流程同步。
+功能：Supabase 邮箱注册/登录、自动云端同步、跨设备读取；保留本机 localStorage 和 JSON 导出备份。
 
-部署：将本目录全部文件上传到 GitHub Pages 仓库根目录并覆盖同名文件。不要删除或重建 Supabase 数据表；本版本沿用原来的 growth2027_data 表及现有登录配置。
+部署前必须先在 Supabase SQL Editor 执行同目录的 supabase_setup.sql。
 
-建议：替换前先在 App「我的」页面导出一份 JSON 备份。首次上传海报后请等待「云端已同步」状态再切换设备。
+然后把本目录全部文件上传到 GitHub Pages 仓库根目录。
+
+注意：前端使用 Supabase publishable key（可公开），数据安全由 Supabase Auth + Row Level Security 策略保护。不要把 service_role key 放进网页。
