@@ -1,11 +1,5 @@
-2027 Personal Growth App V6 — Cloud Sync
-
-功能：Supabase 邮箱注册/登录、自动云端同步、跨设备读取；保留本机 localStorage 和 JSON 导出备份。
-
-部署前必须先在 Supabase SQL Editor 执行同目录的 supabase_setup.sql。
-
-然后把本目录全部文件上传到 GitHub Pages 仓库根目录。
-
-注意：前端使用 Supabase publishable key（可公开），数据安全由 Supabase Auth + Row Level Security 策略保护。不要把 service_role key 放进网页。
-
-V8 change: Home To do list title now has a single add (+) control beside it; custom tasks are saved per selected date, displayed with checkboxes, and included in the completion count.
+2027 Personal Growth V8
+在 GitHub 仓库根目录替换 index.html 和 sw.js（其他文件如未修改可保留）。
+V8：为首页手动添加的自定义 To do list 任务增加删除按钮；删除前会二次确认。
+删除仅作用于所选日期的自定义任务，不会删除自动生成的日语/编程学习任务或课程进度。
+更新前请先在 App 中导出 JSON 备份。不要删除 Supabase 数据表或清空网站数据。
