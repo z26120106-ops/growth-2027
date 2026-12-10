@@ -1,9 +1,27 @@
-2027 Personal Growth App V6 — Cloud Sync
+2027 Personal Growth App V7
 
-功能：Supabase 邮箱注册/登录、自动云端同步、跨设备读取；保留本机 localStorage 和 JSON 导出备份。
+Replace the files in your GitHub Pages repository root with the files in this folder.
+Keep the existing Supabase project and table. Do not delete the table or clear browser site data.
 
-部署前必须先在 Supabase SQL Editor 执行同目录的 supabase_setup.sql。
+Before updating:
+1. Open the current app > 我的 > 导出数据备份.
+2. Keep the JSON backup somewhere safe.
+3. Replace index.html, sw.js, manifest.webmanifest, and README.txt.
+4. Run supabase_setup.sql only if needed; it is safe to re-run and does not delete existing rows.
 
-然后把本目录全部文件上传到 GitHub Pages 仓库根目录。
+Cloud sync:
+- If a cloud row exists for the signed-in account, cloud data is authoritative.
+- The app no longer merges arrays at login; this prevents deleted records from reappearing.
+- If no cloud row exists, local data is imported only if the browser has no saved account owner or the owner matches the signed-in account.
+- Keep periodic JSON backups. Offline changes made after the last successful sync are not merged automatically when cloud data exists.
 
-注意：前端使用 Supabase publishable key（可公开），数据安全由 Supabase Auth + Row Level Security 策略保护。不要把 service_role key 放进网页。
+Security:
+- Browser code uses a Supabase publishable key. Never place a service_role key in browser code.
+- RLS restricts rows to the authenticated user.
+
+V7 fixes:
+- Interest completion percentage uses the completed flag and migrates legacy status values.
+- Generic interest-add form removed from the global Add page; add only inside Movie/TV/Book categories.
+- Java and C progress sums all chapter/module checklists.
+- Service worker version bumped; HTML is network-first for fresher deployments with offline fallback.
+- Existing localStorage keys and Supabase table/column names are retained.
