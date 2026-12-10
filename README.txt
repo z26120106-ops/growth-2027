@@ -1,9 +1,13 @@
-2027 Personal Growth App V6 — Cloud Sync
+2027 Personal Growth App V10 — Programming Practice Time Tracking
 
-功能：Supabase 邮箱注册/登录、自动云端同步、跨设备读取；保留本机 localStorage 和 JSON 导出备份。
+本版本在 V9 基础上增加：
+- Java 与 C语言课程目录页面将「总进度：已完成小节数」改为「已累计练习：X 分钟」。
+- 仅在打开 Java 或 C语言课程目录、且页面处于前台可见状态时累计实际停留时间。
+- 每 15 秒自动保存并刷新显示；切换页面、切换到后台或关闭页面时结算当前时长。
+- 同时保留总累计时长与每日练习时长明细；时间数据写入原有本地数据和 Supabase 云端同步数据。
+- 旧数据兼容：原有课程勾选、兴趣收藏、海报及账号数据不受影响。
 
-部署前必须先在 Supabase SQL Editor 执行同目录的 supabase_setup.sql。
+部署：将本目录全部文件上传到 GitHub Pages 仓库根目录并覆盖同名文件。不要删除或重建 Supabase 数据表；本版本沿用原来的 growth2027_data 表及现有登录配置。
+建议：替换前先在 App「我的」页面导出一份 JSON 备份。上传后刷新页面，必要时关闭旧网页后重新打开以更新缓存。
 
-然后把本目录全部文件上传到 GitHub Pages 仓库根目录。
-
-注意：前端使用 Supabase publishable key（可公开），数据安全由 Supabase Auth + Row Level Security 策略保护。不要把 service_role key 放进网页。
+说明：计时统计的是 Java / C语言课程目录页面处于前台时长；切到其他页面或 App 进入后台时暂停。
