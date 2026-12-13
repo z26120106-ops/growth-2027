@@ -17,6 +17,12 @@ button,.btn{cursor:pointer}button.primary,.btn{border:0;border-radius:12px;backg
 
 .task-delete{flex:0 0 34px;width:34px;height:34px;border:0;border-radius:50%;background:#f5e9e5;color:#a45c50;font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer}
 .custom-task .taskmain{min-width:0}
+/* Java / C lesson checkboxes: wrap inside the course card instead of overflowing */
+.module{min-width:0}
+.course-checklist{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;width:100%;min-width:0;}
+.course-checklist>.muted{flex:0 0 auto;white-space:nowrap;}
+.lesson-check{display:inline-flex;align-items:center;gap:3px;flex:0 0 auto;white-space:nowrap;margin:0;font-size:14px;line-height:1.3;}
+.lesson-check input{width:21px;height:21px;flex:0 0 21px;margin:0;accent-color:var(--green);}
 </style></head>
 <body>
 <div id="app"></div>
@@ -144,7 +150,7 @@ function detail(){
  if(sub==="N3")return checklistPage("N3",41,"视频讲解");
  if(sub==="大家的日语")return checklistPage("大家的日语",50,"课程");
  if(sub==="N2"||sub==="N1")return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button><div class="section">${sub}学习</div>${checklistPageInner(sub+"-video",sub==="N2"?30:23,"视频讲解")}${count(sub+"-video")>=(sub==="N2"?30:23)?checklistPageInner(sub+"-exam",21,"真题讲解"): `<div class="empty">完成全部视频后，解锁真题和阅读任务。</div>`}${count(sub+"-video")>=(sub==="N2"?30:23)?checklistPageInner(sub+"-read",sub==="N2"?114:70,"阅读题讲解"):""}</main>`;
- return `<main class="wrap"><button class="secondary" onclick="page='coding';render()">← 返回编程</button><div class="section">${sub}课程目录</div><p class="muted">勾选已完成的小节，进度会自动保存。</p>${arr.map(([name,n],i)=>{let key=sub+"-"+i;return `<div class="module"><div class="row"><b>${name}</b><span class="muted">${count(key)} / ${n}</span></div><div class="bar"><i style="width:${pct(key,n)}%"></i></div><div class="listitem"><span class="muted">完成小节：</span>${Array.from({length:n},(_,j)=>`<label style="display:inline-flex;align-items:center;margin:5px;font-size:13px"><input type="checkbox" ${((state.completed[key]||[]).includes(j+1))?"checked":""} onchange="done('${key}',${j+1})"> ${j+1}</label>`).join("")}</div></div>`}).join("")}<div class="panel"><b>总进度：${courseDone(sub)} / ${courseTotal(sub)} 小节</b><div class="bar"><i style="width:${Math.round(courseDone(sub)/courseTotal(sub)*100)}%"></i></div><p class="muted">${Math.round(courseDone(sub)/courseTotal(sub)*100)}% 已完成</p></div></main>`;
+ return `<main class="wrap"><button class="secondary" onclick="page='coding';render()">← 返回编程</button><div class="section">${sub}课程目录</div><p class="muted">勾选已完成的小节，进度会自动保存。</p>${arr.map(([name,n],i)=>{let key=sub+"-"+i;return `<div class="module"><div class="row"><b>${name}</b><span class="muted">${count(key)} / ${n}</span></div><div class="bar"><i style="width:${pct(key,n)}%"></i></div><div class="listitem course-checklist"><span class="muted">完成小节：</span>${Array.from({length:n},(_,j)=>`<label class="lesson-check"><input type="checkbox" ${((state.completed[key]||[]).includes(j+1))?"checked":""} onchange="done('${key}',${j+1})">${j+1}</label>`).join("")}</div></div>`}).join("")}<div class="panel"><b>总进度：${courseDone(sub)} / ${courseTotal(sub)} 小节</b><div class="bar"><i style="width:${Math.round(courseDone(sub)/courseTotal(sub)*100)}%"></i></div><p class="muted">${Math.round(courseDone(sub)/courseTotal(sub)*100)}% 已完成</p></div></main>`;
 }
 function checklistPage(k,n,label){return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button>${checklistPageInner(k,n,label)}</main>`}
 function checklistPageInner(k,n,label){let doneN=count(k);return `<div class="module"><div class="row"><h3>${k.replace("-video","").replace("-exam","").replace("-read","")} · ${label}</h3><b>${doneN}/${n}</b></div><div class="bar"><i style="width:${Math.round(doneN/n*100)}%"></i></div>${Array.from({length:n},(_,i)=>`<label class="listitem"><input type="checkbox" ${((state.completed[k]||[]).includes(i+1))?"checked":""} onchange="done('${k}',${i+1})"><span>${label} ${i+1}</span></label>`).join("")}</div>`}

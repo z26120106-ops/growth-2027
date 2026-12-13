@@ -11,3 +11,6 @@ V9 app icon update:
 - Commit and wait for GitHub Pages to publish.
 - On iPhone, remove the old Home Screen shortcut and add the site to Home Screen again to refresh its saved icon.
 - This update does not require changing or resetting Supabase.
+
+
+V10 更新：Java / C语言课程目录的“完成小节”标签改为自动换行布局，勾选框不会超出课程卡片；保留原有数据键、课程进度和 Supabase 同步逻辑。
