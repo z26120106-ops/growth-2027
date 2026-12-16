@@ -27,6 +27,24 @@ button,.btn{cursor:pointer}button.primary,.btn{border:0;border-radius:12px;backg
 .lesson-check input{appearance:auto;width:21px;height:21px;flex:0 0 21px;margin:0;accent-color:var(--green);}
 .lesson-check span{display:inline-block;min-width:1ch;}
 @media(max-width:360px){.lesson-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+
+.keyboard-summary{text-align:center;padding:20px}
+.streak-number{font-size:42px;font-weight:850;color:var(--green);line-height:1.2;margin:6px 0}
+.streak-number span{font-size:18px}
+.calendar-panel{padding:16px}
+.calendar-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.calendar-heading b{font-size:18px}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.calendar-weekdays{margin-bottom:8px;text-align:center;color:var(--muted);font-size:13px;font-weight:700}
+.calendar-day{min-width:0;min-height:54px;border:1px solid #efeee8;border-radius:12px;background:#fff;color:#303a34;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 0}
+.calendar-day small{height:14px;line-height:14px;color:var(--green);font-size:17px;font-weight:900}
+.calendar-day.checked{background:#edf4ee;border-color:#d6e5d9;color:var(--green);font-weight:800}
+.calendar-day:disabled{opacity:.35}
+.calendar-empty{min-height:54px}
+.calendar-legend{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px;margin-top:14px}
+.legend-check{color:var(--green);font-weight:900;font-size:18px}
+@media(max-width:360px){.calendar-grid{gap:4px}.calendar-day{min-height:48px;border-radius:9px}}
+
 </style></head>
 <body>
 <div id="app"></div>
@@ -44,7 +62,7 @@ const supabaseClient=(window.supabase&&window.supabase.createClient)?window.supa
 let cloudSession=null,cloudReady=false,cloudStatus="尚未登录",cloudTimer=null,cloudBusy=false;
 const JAVA=[["入门",10],["语法",24],["判断",5],["选择",2],["循环",13],["数组",13],["方法",5],["原理",5],["算法训练",6],["面向对象",9],["面向对象原理",3],["面向对象进阶",7],["面向对象高级",21],["常见API（一）",10],["阶段项目",11],["常见API（二）",4]];
 const C=[["入门",6],["核心语法",23],["运算符",17],["流程控制语句",25],["循环高级",11],["函数",12],["数组",19],["指针",5],["指针高级",14],["字符串",6],["结构体",7],["共用体",3],["动态内存分配",8],["文件",9]];
-const BASE={started:{},completed:{},todos:{},english:[],ideas:[],interests:{电影:[],电视剧:[],书籍:[]},notes:[],dailyLogs:{}};
+const BASE={started:{},completed:{},todos:{},english:[],ideas:[],interests:{电影:[],电视剧:[],书籍:[]},notes:[],dailyLogs:{},keyboardCheckins:{}};
 let state=load(),page="home",sub="";let selectedDate=iso(new Date());
 Object.values(state.interests||{}).forEach(a=>a.forEach(x=>{if(typeof x.completed!=="boolean")x.completed=x.status==="已完成";if(x.completed)x.status="已完成";}));
 function load(){try{return {...BASE,...JSON.parse(localStorage.getItem("growth2027")||"{}")}}catch(e){return structuredClone(BASE)}}
@@ -93,7 +111,7 @@ function openSub(k){sub=k;page="detail";render()}
 function tasksForDate(date){
  let a=[];
  const add=(id,group,name,detail,time)=>a.push({id,group,name,detail,time});
- add("vocab-30","日语","单词：每日30个","理想目标30个 · 不设置进度条","30个");
+ if(state.started["vocab"])add("vocab-30","日语","日语单词：每日30个","理想目标30个 · 不设置进度条","30个");
  if(state.started["大家的日语"])add("minna","日语","大家的日语","自主安排课程","自主");
  if(state.started.N3){let n=count("N3");if(n<41)add("N3-"+n,"日语","N3：视频讲解 "+(n+1),"共41个视频","按需")}
  for(let k of ["N2","N1"])if(state.started[k]){
@@ -146,9 +164,10 @@ function japanesePct(){let total=50+41+30+21+114+23+21+70,doneN=count("大家的
 function codingPct(){return Math.round((courseDone("Java")+courseDone("C语言"))/(courseTotal("Java")+courseTotal("C语言"))*100)||0}
 function englishPct(){return Math.min(100,state.english.length*5)}
 function interestPct(){let all=Object.values(state.interests||{}).flat();return all.length?Math.round(all.filter(x=>x.completed===true||x.status==="已完成").length/all.length*100):0}
-function japanese(){return `<main class="wrap"><div class="section">日语学习 🇯🇵</div><p class="muted">单词、课程与听力，按自己的节奏推进。</p><div class="module"><h3>单词</h3><p>每日理想目标30个 · 不设置进度条</p><button class="secondary" onclick="sub='vocab';page='detail';render()">记录今日单词</button></div>${moduleCard("大家的日语","大家的日语","共50课 · 自主安排学习进度")}${moduleCard("N3","N3","41个视频讲解 · 勾选完成后自动统计")}${moduleCard("N2","N2","30个视频 · 21套真题 · 114个阅读题")}${moduleCard("N1","N1","23个视频 · 21套真题 · 70个阅读题")}<div class="module"><h3>听力</h3><p>自由记录学习日期、材料和时长 · 无进度条</p><button class="secondary" onclick="sub='listening';page='detail';render()">进入听力记录</button></div></main>`}
+function japanese(){return `<main class="wrap"><div class="section">日语学习 🇯🇵</div><p class="muted">单词、课程与听力，按自己的节奏推进。</p>${moduleCard("vocab","日语单词","每日理想目标30个 · 不设置进度条")}${moduleCard("大家的日语","大家的日语","共50课 · 自主安排学习进度")}${moduleCard("N3","N3","41个视频讲解 · 勾选完成后自动统计")}${moduleCard("N2","N2","30个视频 · 21套真题 · 114个阅读题")}${moduleCard("N1","N1","23个视频 · 21套真题 · 70个阅读题")}<div class="module"><h3>听力</h3><p>自由记录学习日期、材料和时长 · 无进度条</p><button class="secondary" onclick="sub='listening';page='detail';render()">进入听力记录</button></div></main>`}
 function coding(){return `<main class="wrap"><div class="section">编程学习 💻</div><p class="muted">先选择开始日期，才会生成每日任务。</p>${moduleCard("键盘练习","键盘练习","每日理想20分钟 · 无进度条")}${moduleCard("Java","Java","14章 · 148小节 · 每日至少2小节")}${moduleCard("C语言","C语言","14个模块 · 165小节 · 每日至少2小节")}</main>`}
 function detail(){
+ if(sub==="键盘练习")return keyboardPracticePage();
  if(sub==="vocab"||sub==="listening")return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button><div class="section">${sub==="vocab"?"单词记录":"听力记录"}</div><input class="field" id="noteTitle" placeholder="${sub==="vocab"?"单词或短语":"听力材料名称"}"><textarea class="field" id="noteText" placeholder="学习备注、内容或时长"></textarea><button class="primary" onclick="saveNote('${sub}')">保存记录</button>${state.notes.filter(x=>x.type===sub).map(x=>`<div class="module"><b>${esc(x.title)}</b><p>${esc(x.text)}</p></div>`).join("")}</main>`;
  let isLang=["N3","N2","N1","大家的日语"].includes(sub),arr=sub==="Java"?JAVA:sub==="C语言"?C:[];
  if(sub==="N3")return checklistPage("N3",41,"视频讲解");
@@ -156,6 +175,55 @@ function detail(){
  if(sub==="N2"||sub==="N1")return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button><div class="section">${sub}学习</div>${checklistPageInner(sub+"-video",sub==="N2"?30:23,"视频讲解")}${count(sub+"-video")>=(sub==="N2"?30:23)?checklistPageInner(sub+"-exam",21,"真题讲解"): `<div class="empty">完成全部视频后，解锁真题和阅读任务。</div>`}${count(sub+"-video")>=(sub==="N2"?30:23)?checklistPageInner(sub+"-read",sub==="N2"?114:70,"阅读题讲解"):""}</main>`;
  return `<main class="wrap"><button class="secondary" onclick="page='coding';render()">← 返回编程</button><div class="section">${sub}课程目录</div><p class="muted">勾选已完成的小节，进度会自动保存。</p>${arr.map(([name,n],i)=>{let key=sub+"-"+i;return `<div class="module"><div class="row"><b>${name}</b><span class="muted">${count(key)} / ${n}</span></div><div class="bar"><i style="width:${pct(key,n)}%"></i></div><div class="course-checklist"><div class="course-checklist-title">完成小节：</div><div class="lesson-grid">${Array.from({length:n},(_,j)=>`<label class="lesson-check"><input type="checkbox" ${((state.completed[key]||[]).includes(j+1))?"checked":""} onchange="done('${key}',${j+1})"><span>${j+1}</span></label>`).join("")}</div></div></div>`}).join("")}<div class="panel"><b>总进度：${courseDone(sub)} / ${courseTotal(sub)} 小节</b><div class="bar"><i style="width:${Math.round(courseDone(sub)/courseTotal(sub)*100)}%"></i></div><p class="muted">${Math.round(courseDone(sub)/courseTotal(sub)*100)}% 已完成</p></div></main>`;
 }
+
+function keyboardPracticePage(){
+ const monthDate=new Date(selectedDate+"T12:00:00");
+ const year=monthDate.getFullYear(),month=monthDate.getMonth();
+ const first=new Date(year,month,1),days=new Date(year,month+1,0).getDate();
+ const offset=(first.getDay()+6)%7;
+ const checks=state.keyboardCheckins||{};
+ const cells=Array.from({length:offset},()=>'<div class="calendar-empty"></div>');
+ for(let day=1;day<=days;day++){
+  const key=iso(new Date(year,month,day));
+  const checked=!!checks[key];
+  const future=key>iso(new Date());
+  cells.push(`<button class="calendar-day ${checked?"checked":""}" ${future?'disabled':''} onclick="toggleKeyboardCheckin('${key}')" aria-label="${key}${checked?' 已打卡':''}"><span>${day}</span><small>${checked?'✓':''}</small></button>`);
+ }
+ const streak=keyboardStreak(selectedDate);
+ const total=Object.values(checks).filter(Boolean).length;
+ return `<main class="wrap"><button class="secondary" onclick="page='coding';render()">← 返回编程</button>
+ <div class="section">键盘练习打卡</div>
+ <p class="muted">完成当天练习后，点击日历日期进行打卡。再次点击可取消。</p>
+ <div class="panel keyboard-summary"><div class="muted">连续打卡</div><div class="streak-number">${streak} <span>天</span></div><p class="muted">累计打卡 ${total} 天</p></div>
+ <div class="panel calendar-panel">
+  <div class="calendar-heading"><button class="secondary" onclick="shiftKeyboardMonth(-1)">‹</button><b>${year}年${month+1}月</b><button class="secondary" onclick="shiftKeyboardMonth(1)" ${year===new Date().getFullYear()&&month>=new Date().getMonth()?'disabled':''}>›</button></div>
+  <div class="calendar-grid calendar-weekdays">${["一","二","三","四","五","六","日"].map(x=>`<span>${x}</span>`).join("")}</div>
+  <div class="calendar-grid">${cells.join("")}</div>
+  <div class="calendar-legend"><span class="legend-check">✓</span> 已打卡</div>
+ </div></main>`;
+}
+function toggleKeyboardCheckin(date){
+ state.keyboardCheckins??={};
+ if(state.keyboardCheckins[date])delete state.keyboardCheckins[date];
+ else state.keyboardCheckins[date]=true;
+ save();render();
+}
+function shiftKeyboardMonth(delta){
+ const d=new Date(selectedDate+"T12:00:00");
+ d.setDate(1);d.setMonth(d.getMonth()+delta);
+ const today=new Date();
+ if(d.getFullYear()>today.getFullYear()||(d.getFullYear()===today.getFullYear()&&d.getMonth()>today.getMonth()))return;
+ selectedDate=iso(d);render();
+}
+function keyboardStreak(anchor){
+ const checks=state.keyboardCheckins||{};
+ let d=new Date(anchor+"T12:00:00");
+ if(!checks[iso(d)])d.setDate(d.getDate()-1);
+ let n=0;
+ while(checks[iso(d)]&&n<366){n++;d.setDate(d.getDate()-1)}
+ return n;
+}
+
 function checklistPage(k,n,label){return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button>${checklistPageInner(k,n,label)}</main>`}
 function checklistPageInner(k,n,label){let doneN=count(k);return `<div class="module"><div class="row"><h3>${k.replace("-video","").replace("-exam","").replace("-read","")} · ${label}</h3><b>${doneN}/${n}</b></div><div class="bar"><i style="width:${Math.round(doneN/n*100)}%"></i></div>${Array.from({length:n},(_,i)=>`<label class="listitem"><input type="checkbox" ${((state.completed[k]||[]).includes(i+1))?"checked":""} onchange="done('${k}',${i+1})"><span>${label} ${i+1}</span></label>`).join("")}</div>`}
 function saveNote(type){state.notes.push({type,title:document.getElementById("noteTitle").value,text:document.getElementById("noteText").value,date:selectedDate});save();render()}
