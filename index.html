@@ -156,7 +156,18 @@ function home(){
  <section class="panel"><div class="panelhead">▥ 学习进度 <span class="muted" onclick="page='stats';render()">查看全部 ›</span></div><div class="progressgrid">${[['日语',japanesePct()],['编程',codingPct()],['英语',englishPct()],['兴趣',interestPct()]].map(([n,v])=>`<div>${n}<b>${v}%</b><div class="bar"><i style="width:${v}%"></i></div></div>`).join("")}</div></section>
  </main>`;
 }
-function toggleDaily(id){let a=state.dailyLogs[selectedDate]||[];state.dailyLogs[selectedDate]=a.includes(id)?a.filter(x=>x!==id):[...a,id];save();render()}
+function toggleDaily(id){
+ let a=state.dailyLogs[selectedDate]||[];
+ const wasDone=a.includes(id);
+ state.dailyLogs[selectedDate]=wasDone?a.filter(x=>x!==id):[...a,id];
+ // 将首页「键盘练习」待办与键盘练习日历同步：勾选即打卡，取消勾选即取消当天打卡。
+ if(id==="keyboard"){
+  state.keyboardCheckins??={};
+  if(wasDone)delete state.keyboardCheckins[selectedDate];
+  else state.keyboardCheckins[selectedDate]=true;
+ }
+ save();render();
+}
 function quickAddTask(){const value=prompt("添加今日待办事项");if(value===null)return;const name=value.trim();if(!name)return;(state.todos[selectedDate]??=[]).push({name,done:false});save();render()}
 function toggleCustom(i){state.todos[selectedDate][i].done=!state.todos[selectedDate][i].done;save();render()}
 function deleteCustom(i){const list=state.todos[selectedDate]||[];if(!list[i])return;if(!confirm("确定删除这条自定义待办吗？"))return;list.splice(i,1);if(!list.length)delete state.todos[selectedDate];save();render()}
@@ -193,7 +204,7 @@ function keyboardPracticePage(){
  const total=Object.values(checks).filter(Boolean).length;
  return `<main class="wrap"><button class="secondary" onclick="page='coding';render()">← 返回编程</button>
  <div class="section">键盘练习打卡</div>
- <p class="muted">完成当天练习后，点击日历日期进行打卡。再次点击可取消。</p>
+ <p class="muted">在首页 To-do list 勾选「键盘练习」，当天日历会自动打卡；取消勾选会同步取消。也可以直接点击日历日期手动打卡或取消。</p>
  <div class="panel keyboard-summary"><div class="muted">连续打卡</div><div class="streak-number">${streak} <span>天</span></div><p class="muted">累计打卡 ${total} 天</p></div>
  <div class="panel calendar-panel">
   <div class="calendar-heading"><button class="secondary" onclick="shiftKeyboardMonth(-1)">‹</button><b>${year}年${month+1}月</b><button class="secondary" onclick="shiftKeyboardMonth(1)" ${year===new Date().getFullYear()&&month>=new Date().getMonth()?'disabled':''}>›</button></div>
