@@ -17,6 +17,7 @@ button,.btn{cursor:pointer}button.primary,.btn{border:0;border-radius:12px;backg
 
 .task-delete{flex:0 0 34px;width:34px;height:34px;border:0;border-radius:50%;background:#f5e9e5;color:#a45c50;font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer}
 .custom-task .taskmain{min-width:0}
+.idea-card{padding:16px 17px}.idea-card .row button{min-width:58px}
 /* Java / C lesson checklist: heading on its own row, aligned checkbox grid below */
 .module{min-width:0}
 .course-checklist{display:block;width:100%;min-width:0;margin-top:12px;}
@@ -43,7 +44,7 @@ const supabaseClient=(window.supabase&&window.supabase.createClient)?window.supa
 let cloudSession=null,cloudReady=false,cloudStatus="尚未登录",cloudTimer=null,cloudBusy=false;
 const JAVA=[["入门",10],["语法",24],["判断",5],["选择",2],["循环",13],["数组",13],["方法",5],["原理",5],["算法训练",6],["面向对象",9],["面向对象原理",3],["面向对象进阶",7],["面向对象高级",21],["常见API（一）",10],["阶段项目",11],["常见API（二）",4]];
 const C=[["入门",6],["核心语法",23],["运算符",17],["流程控制语句",25],["循环高级",11],["函数",12],["数组",19],["指针",5],["指针高级",14],["字符串",6],["结构体",7],["共用体",3],["动态内存分配",8],["文件",9]];
-const BASE={started:{},completed:{},todos:{},english:[],interests:{电影:[],电视剧:[],书籍:[]},notes:[],dailyLogs:{}};
+const BASE={started:{},completed:{},todos:{},english:[],ideas:[],interests:{电影:[],电视剧:[],书籍:[]},notes:[],dailyLogs:{}};
 let state=load(),page="home",sub="";let selectedDate=iso(new Date());
 Object.values(state.interests||{}).forEach(a=>a.forEach(x=>{if(typeof x.completed!=="boolean")x.completed=x.status==="已完成";if(x.completed)x.status="已完成";}));
 function load(){try{return {...BASE,...JSON.parse(localStorage.getItem("growth2027")||"{}")}}catch(e){return structuredClone(BASE)}}
@@ -158,7 +159,14 @@ function detail(){
 function checklistPage(k,n,label){return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button>${checklistPageInner(k,n,label)}</main>`}
 function checklistPageInner(k,n,label){let doneN=count(k);return `<div class="module"><div class="row"><h3>${k.replace("-video","").replace("-exam","").replace("-read","")} · ${label}</h3><b>${doneN}/${n}</b></div><div class="bar"><i style="width:${Math.round(doneN/n*100)}%"></i></div>${Array.from({length:n},(_,i)=>`<label class="listitem"><input type="checkbox" ${((state.completed[k]||[]).includes(i+1))?"checked":""} onchange="done('${k}',${i+1})"><span>${label} ${i+1}</span></label>`).join("")}</div>`}
 function saveNote(type){state.notes.push({type,title:document.getElementById("noteTitle").value,text:document.getElementById("noteText").value,date:selectedDate});save();render()}
-function addPage(){return `<main class="wrap"><div class="section">添加记录 ＋</div><div class="module"><h3>添加今日任务</h3><input class="field" id="newTask" placeholder="例如：复习日语单词"><button class="primary" onclick="addTask()">添加到今日 To-do</button></div><div class="module"><h3>添加英语学习记录</h3><input class="field" id="engTitle" placeholder="学习内容"><textarea class="field" id="engText" placeholder="阅读、听力、影视精听等"></textarea><button class="primary" onclick="addEnglish()">保存英语记录</button></div><p class="footnote">添加电影、电视剧或书籍，请先进入「兴趣」对应分类，再在分类页面添加。</p></main>`}
+function addPage(){
+ const ideas=[...(state.ideas||[])].sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
+ return `<main class="wrap"><div class="section">我想做的事 ✨</div><p class="muted">突然想到什么，就随手记下来吧。这里不需要安排日期或完成任务。</p><div class="module"><h3>记下一个新想法</h3><textarea class="field" id="newIdea" rows="3" placeholder="例如：想去日本看一次樱花……"></textarea><button class="primary" onclick="addIdea()">＋ 收集这个想法</button></div><div class="section" style="font-size:18px;margin-top:20px">我的想法 <span class="muted" style="font-weight:500">（${ideas.length}）</span></div>${ideas.map(x=>{const i=state.ideas.indexOf(x);return `<div class="module idea-card"><div style="white-space:pre-wrap;overflow-wrap:anywhere;font-weight:650">${esc(x.text)}</div><p class="muted" style="margin:9px 0 0">${esc(formatIdeaDate(x.createdAt))}</p><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="secondary" onclick="editIdea(${i})">编辑</button><button class="secondary" onclick="deleteIdea(${i})">删除</button></div></div>`}).join("")||`<div class="empty">这里还空着。把突然冒出来的想法记在这里吧 ✨</div>`}</main>`;
+}
+function formatIdeaDate(value){if(!value)return "记录时间未知";const d=new Date(value);if(Number.isNaN(d.getTime()))return "记录时间未知";return d.toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).replaceAll("/",".")}
+function addIdea(){const el=document.getElementById("newIdea"),text=el.value.trim();if(!text)return alert("先写下你想到的事情吧");(state.ideas??=[]).push({text,createdAt:new Date().toISOString()});save();render()}
+function editIdea(i){const item=state.ideas[i];if(!item)return;const next=prompt("编辑这条想法",item.text);if(next===null)return;if(!next.trim())return alert("内容不能为空");item.text=next.trim();save();render()}
+function deleteIdea(i){if(!state.ideas[i])return;if(!confirm("确定删除这条想法吗？"))return;state.ideas.splice(i,1);save();render()}
 function addTask(){let n=document.getElementById("newTask").value.trim();if(!n)return;(state.todos[selectedDate]??=[]).push({name:n,done:false});save();page="home";render()}
 function addEnglish(){let n=document.getElementById("engTitle").value.trim();if(!n)return;state.english.push({name:n,text:document.getElementById("engText").value,date:selectedDate});save();page="english";render()}
 function english(){return `<main class="wrap"><div class="section">英语学习 📖</div><p class="muted">自由记录，不强制安排每日任务。</p><button class="primary" onclick="page='add';render()">＋ 添加学习记录</button>${state.english.map(x=>`<div class="module"><b>${esc(x.name)}</b><p>${esc(x.date)} · ${esc(x.text)}</p></div>`).join("")||'<div class="empty">还没有英语学习记录。</div>'}</main>`}
