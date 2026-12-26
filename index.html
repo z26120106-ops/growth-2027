@@ -122,6 +122,7 @@ function tasksForDate(date){
    if(r<readTotal)add(k+"-read-"+r,"日语",k+"：阅读讲解 "+(r+1),"理想每日"+(k==="N2"?5:3)+"题",k==="N2"?"5题":"3题");
   }
  }
+  if(state.started["新概念英语1"] && count("新概念英语1")<144)add("newconcept1","英语","新概念英语1：至少完成1课","共144课 · 今日最低目标","1课");
  if(state.started["键盘练习"])add("keyboard","编程","键盘练习","理想每日20分钟","20分钟");
  for(let k of ["Java","C语言"])if(state.started[k])add(k,"编程",k+"：至少完成2小节","今日最低目标","2小节");
  return a;
@@ -173,7 +174,7 @@ function toggleCustom(i){state.todos[selectedDate][i].done=!state.todos[selected
 function deleteCustom(i){const list=state.todos[selectedDate]||[];if(!list[i])return;if(!confirm("确定删除这条自定义待办吗？"))return;list.splice(i,1);if(!list.length)delete state.todos[selectedDate];save();render()}
 function japanesePct(){let total=50+41+30+21+114+23+21+70,doneN=count("大家的日语")+count("N3")+count("N2-video")+count("N2-exam")+count("N2-read")+count("N1-video")+count("N1-exam")+count("N1-read");return Math.round(doneN/total*100)}
 function codingPct(){return Math.round((courseDone("Java")+courseDone("C语言"))/(courseTotal("Java")+courseTotal("C语言"))*100)||0}
-function englishPct(){return Math.min(100,state.english.length*5)}
+function englishPct(){return Math.round(count("新概念英语1")/144*100)}
 function interestPct(){let all=Object.values(state.interests||{}).flat();return all.length?Math.round(all.filter(x=>x.completed===true||x.status==="已完成").length/all.length*100):0}
 function japanese(){return `<main class="wrap"><div class="section">日语学习 🇯🇵</div><p class="muted">单词、课程与听力，按自己的节奏推进。</p>${moduleCard("vocab","日语单词","每日理想目标30个 · 不设置进度条")}${moduleCard("大家的日语","大家的日语","共50课 · 自主安排学习进度")}${moduleCard("N3","N3","41个视频讲解 · 勾选完成后自动统计")}${moduleCard("N2","N2","30个视频 · 21套真题 · 114个阅读题")}${moduleCard("N1","N1","23个视频 · 21套真题 · 70个阅读题")}<div class="module"><h3>听力</h3><p>自由记录学习日期、材料和时长 · 无进度条</p><button class="secondary" onclick="sub='listening';page='detail';render()">进入听力记录</button></div></main>`}
 function coding(){return `<main class="wrap"><div class="section">编程学习 💻</div><p class="muted">先选择开始日期，才会生成每日任务。</p>${moduleCard("键盘练习","键盘练习","每日理想20分钟 · 无进度条")}${moduleCard("Java","Java","14章 · 148小节 · 每日至少2小节")}${moduleCard("C语言","C语言","14个模块 · 165小节 · 每日至少2小节")}</main>`}
@@ -181,6 +182,7 @@ function detail(){
  if(sub==="键盘练习")return keyboardPracticePage();
  if(sub==="vocab"||sub==="listening")return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button><div class="section">${sub==="vocab"?"单词记录":"听力记录"}</div><input class="field" id="noteTitle" placeholder="${sub==="vocab"?"单词或短语":"听力材料名称"}"><textarea class="field" id="noteText" placeholder="学习备注、内容或时长"></textarea><button class="primary" onclick="saveNote('${sub}')">保存记录</button>${state.notes.filter(x=>x.type===sub).map(x=>`<div class="module"><b>${esc(x.title)}</b><p>${esc(x.text)}</p></div>`).join("")}</main>`;
  let isLang=["N3","N2","N1","大家的日语"].includes(sub),arr=sub==="Java"?JAVA:sub==="C语言"?C:[];
+ if(sub==="新概念英语1")return `<main class="wrap"><button class="secondary" onclick="page='english';render()">← 返回英语</button><div class="section">新概念英语1课程目录</div><p class="muted">共144课，勾选已完成的课次，进度会自动保存。</p><div class="module"><div class="row"><b>总进度</b><b>${count("新概念英语1")} / 144 课</b></div><div class="bar"><i style="width:${pct("新概念英语1",144)}%"></i></div><p class="muted">${pct("新概念英语1",144)}% 已完成</p><div class="course-checklist"><div class="course-checklist-title">完成课程：</div><div class="lesson-grid">${Array.from({length:144},(_,j)=>`<label class="lesson-check"><input type="checkbox" ${((state.completed["新概念英语1"]||[]).includes(j+1))?"checked":""} onchange="done('新概念英语1',${j+1})"><span>${j+1}</span></label>`).join("")}</div></div></div></main>`;
  if(sub==="N3")return checklistPage("N3",41,"视频讲解");
  if(sub==="大家的日语")return checklistPage("大家的日语",50,"课程");
  if(sub==="N2"||sub==="N1")return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button><div class="section">${sub}学习</div>${checklistPageInner(sub+"-video",sub==="N2"?30:23,"视频讲解")}${count(sub+"-video")>=(sub==="N2"?30:23)?checklistPageInner(sub+"-exam",21,"真题讲解"): `<div class="empty">完成全部视频后，解锁真题和阅读任务。</div>`}${count(sub+"-video")>=(sub==="N2"?30:23)?checklistPageInner(sub+"-read",sub==="N2"?114:70,"阅读题讲解"):""}</main>`;
@@ -248,7 +250,7 @@ function editIdea(i){const item=state.ideas[i];if(!item)return;const next=prompt
 function deleteIdea(i){if(!state.ideas[i])return;if(!confirm("确定删除这条想法吗？"))return;state.ideas.splice(i,1);save();render()}
 function addTask(){let n=document.getElementById("newTask").value.trim();if(!n)return;(state.todos[selectedDate]??=[]).push({name:n,done:false});save();page="home";render()}
 function addEnglish(){let n=document.getElementById("engTitle").value.trim();if(!n)return;state.english.push({name:n,text:document.getElementById("engText").value,date:selectedDate});save();page="english";render()}
-function english(){return `<main class="wrap"><div class="section">英语学习 📖</div><p class="muted">自由记录，不强制安排每日任务。</p><button class="primary" onclick="page='add';render()">＋ 添加学习记录</button>${state.english.map(x=>`<div class="module"><b>${esc(x.name)}</b><p>${esc(x.date)} · ${esc(x.text)}</p></div>`).join("")||'<div class="empty">还没有英语学习记录。</div>'}</main>`}
+function english(){return `<main class="wrap"><div class="section">英语学习 📖</div><p class="muted">课程学习与自由记录，按自己的节奏推进。</p>${moduleCard("新概念英语1","新概念英语1","共144课 · 勾选完成后自动统计进度") }<button class="primary" onclick="page='add';render()">＋ 添加学习记录</button>${state.english.map(x=>`<div class="module"><b>${esc(x.name)}</b><p>${esc(x.date)} · ${esc(x.text)}</p></div>`).join("")||'<div class="empty">还没有英语学习记录。</div>'}</main>`}
 let interestCategory="",interestShelf="active";
 function interests(){return `<main class="wrap"><div class="section">兴趣收藏 ✨</div><p class="muted">先选择分类，再在对应分类中添加作品。</p>${Object.entries(state.interests).map(([t,items])=>`<button class="module" style="display:block;width:100%;text-align:left;color:inherit" onclick="openInterestCategory('${t}')"><div class="row"><h3>${t}</h3><span class="pill">${items.filter(x=>x.completed===true||x.status==="已完成").length} 已完成 · ${items.filter(x=>!(x.completed===true||x.status==="已完成")).length} 待看</span></div><p>${items.length?items.map(x=>esc(x.name)).slice(0,3).join("、")+(items.length>3?"……":""):"还没有收藏。"}</p><div class="muted">进入${t}收藏夹 ›</div></button>`).join("")}</main>`}
 function openInterestCategory(t){interestCategory=t;interestShelf="active";page="interestCategory";render()}
