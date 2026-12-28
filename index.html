@@ -58,7 +58,6 @@ button,.btn{cursor:pointer}button.primary,.btn{border:0;border-radius:12px;backg
 <script>
 const SUPABASE_URL="https://xbggyvreyunoqqhtyxhr.supabase.co";
 const SUPABASE_ANON_KEY="sb_publishable_aUkoQZllhgXjPrEcmQeL5Q_S2cjRs4b";
-const VAPID_PUBLIC_KEY="BGlH0aFAcnV56ifE5VS94iQU6lJzaN0uBwaaUjHAzSijOWsFggh9_PRTX7QikWEuJCnkLgXzL3HV_5Gtpf_U08s";
 const supabaseClient=(window.supabase&&window.supabase.createClient)?window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 let cloudSession=null,cloudReady=false,cloudStatus="尚未登录",cloudTimer=null,cloudBusy=false;
 const JAVA=[["入门",10],["语法",24],["判断",5],["选择",2],["循环",13],["数组",13],["方法",5],["原理",5],["算法训练",6],["面向对象",9],["面向对象原理",3],["面向对象进阶",7],["面向对象高级",21],["常见API（一）",10],["阶段项目",11],["常见API（二）",4]];
@@ -98,34 +97,6 @@ async function initCloud(){if(!supabaseClient){cloudStatus="云端组件加载�
 async function loginCloud(){if(!supabaseClient)return alert("云端服务暂时无法加载");const email=document.getElementById("cloudEmail").value.trim(),password=document.getElementById("cloudPassword").value;if(!email||!password)return alert("请输入邮箱和密码");cloudStatus="正在登录…";const {error}=await supabaseClient.auth.signInWithPassword({email,password});if(error){cloudStatus="登录失败";alert(error.message)}else{alert("登录成功，正在读取云端数据")};render()}
 async function registerCloud(){if(!supabaseClient)return alert("云端服务暂时无法加载");const email=document.getElementById("cloudEmail").value.trim(),password=document.getElementById("cloudPassword").value;if(!email||!password)return alert("请输入邮箱和密码");if(password.length<6)return alert("密码至少需要6位");const {data,error}=await supabaseClient.auth.signUp({email,password});if(error){alert(error.message);return}if(data.session)alert("注册成功，正在同步数据");else alert("注册申请已提交。请先到邮箱查收验证邮件，再回来登录。");render()}
 async function logoutCloud(){if(!confirm("确定退出登录吗？本机数据会保留，云端数据不会删除。"))return;await supabaseClient.auth.signOut()}
-async function enableTodoReminder(){
- if(!cloudSession||!supabaseClient)return alert("请先登录云端账号，再开启每日提醒。");
- if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return alert("当前浏览器不支持网页推送通知。");
- const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
- if(isIOS&&!window.navigator.standalone)return alert("请先将这个 App 添加到 iPhone 主屏幕，再从主屏幕图标打开后开启通知。iOS 不支持普通 Safari 标签页的网页推送。");
- try{
-  const permission=await Notification.requestPermission();
-  if(permission!=="granted")return alert("你没有允许通知。请在 iPhone 设置中允许此网页 App 发送通知后再试。");
-  const registration=await navigator.serviceWorker.ready;
-  let subscription=await registration.pushManager.getSubscription();
-  if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:urlBase64ToUint8Array(VAPID_PUBLIC_KEY)});
-  const timezone=Intl.DateTimeFormat().resolvedOptions().timeZone||"Asia/Singapore";
-  const {error}=await supabaseClient.from("growth2027_push_subscriptions").upsert({user_id:cloudSession.user.id,endpoint:subscription.endpoint,subscription:subscription.toJSON(),timezone,reminder_time:"22:00",enabled:true,last_notified_local_date:null},{onConflict:"endpoint"});
-  if(error)throw error;
-  alert("每日未完成任务提醒已开启：每天当地时间 22:00 检查 To do list。");
-  render();
- }catch(e){console.error(e);alert("开启提醒失败："+(e.message||"请检查通知权限和 Supabase 设置"));}
-}
-async function disableTodoReminder(){
- if(!cloudSession||!supabaseClient)return;
- try{
-  const registration=await navigator.serviceWorker.ready;
-  const subscription=await registration.pushManager.getSubscription();
-  if(subscription){const {error}=await supabaseClient.from("growth2027_push_subscriptions").update({enabled:false}).eq("endpoint",subscription.endpoint);if(error)throw error;await subscription.unsubscribe();}
-  alert("此设备的每日提醒已关闭。");render();
- }catch(e){console.error(e);alert("关闭提醒失败："+(e.message||"请稍后重试"));}
-}
-function urlBase64ToUint8Array(base64String){const padding='='.repeat((4-base64String.length%4)%4);const base64=(base64String+padding).replace(/-/g,'+').replace(/_/g,'/');const raw=atob(base64);return Uint8Array.from([...raw].map(c=>c.charCodeAt(0)));}
 function iso(d){return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
 function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function count(key){return (state.completed[key]||[]).length}
@@ -318,7 +289,7 @@ function keyboardStreak(anchor){
 
 function checklistPage(k,n,label){return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button>${checklistPageInner(k,n,label)}</main>`}
 function checklistPageInner(k,n,label){let doneN=count(k);return `<div class="module"><div class="row"><h3>${k.replace("-video","").replace("-exam","").replace("-read","")} · ${label}</h3><b>${doneN}/${n}</b></div><div class="bar"><i style="width:${Math.round(doneN/n*100)}%"></i></div>${Array.from({length:n},(_,i)=>`<label class="listitem"><input type="checkbox" ${((state.completed[k]||[]).includes(i+1))?"checked":""} onchange="done('${k}',${i+1})"><span>${label} ${i+1}</span></label>`).join("")}</div>`}
-function saveNote(type){state.notes.push({type,title:document.getElementById("noteTitle").value,text:document.getElementById("noteText").value,date:selectedDate});save();render()}
+function saveNote(type){state.notes.push({type,title:document.getElementById("noteTitle").value,text:document.getElementById("noteText").value,date:selectedDate});if(type==="vocab")sub="vocab";save();render()}
 function addPage(){
  const ideas=[...(state.ideas||[])].sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
  return `<main class="wrap"><div class="section">我想做的事 ✨</div><p class="muted">突然想到什么，就随手记下来吧。这里不需要安排日期或完成任务。</p><div class="module"><h3>记下一个新想法</h3><textarea class="field" id="newIdea" rows="3" placeholder="例如：想去日本看一次樱花……"></textarea><button class="primary" onclick="addIdea()">＋ 收集这个想法</button></div><div class="section" style="font-size:18px;margin-top:20px">我的想法 <span class="muted" style="font-weight:500">（${ideas.length}）</span></div>${ideas.map(x=>{const i=state.ideas.indexOf(x);return `<div class="module idea-card"><div style="white-space:pre-wrap;overflow-wrap:anywhere;font-weight:650">${esc(x.text)}</div><p class="muted" style="margin:9px 0 0">${esc(formatIdeaDate(x.createdAt))}</p><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="secondary" onclick="editIdea(${i})">编辑</button><button class="secondary" onclick="deleteIdea(${i})">删除</button></div></div>`}).join("")||`<div class="empty">这里还空着。把突然冒出来的想法记在这里吧 ✨</div>`}</main>`;
@@ -339,7 +310,7 @@ function toggleInterestDone(t,i){let x=state.interests[t][i];x.completed=!x.comp
 function setInterestStatus(t,i,v){state.interests[t][i].status=v;save();render()}function deleteInterest(t,i){state.interests[t].splice(i,1);save();render()}
 
 function stats(){return `<main class="wrap"><div class="section">学习统计</div><div class="panel"><h3>四个方向的总体进度</h3>${[['日语',japanesePct()],['编程',codingPct()],['英语',englishPct()],['兴趣',interestPct()]].map(([n,v])=>`<div style="margin:16px 0"><div class="row"><b>${n}</b><b>${v}%</b></div><div class="bar"><i style="width:${v}%"></i></div></div>`).join("")}</div><div class="panel"><b>已启动模块</b><p class="muted">${Object.entries(state.started).map(([k,v])=>k+"（"+v+"）").join("、")||"尚未启动"}</p></div></main>`}
-function me(){return `<main class="wrap"><div class="section">我的设置</div><div class="module"><h3>☁️ 云端账号与自动同步</h3><p>登录同一个账号，即可在不同设备读取学习进度、每日打卡和兴趣收藏。</p><p class="pill">${esc(cloudStatus)}</p>${cloudSession?`<p>当前账号：${esc(cloudSession.user.email||"")}</p><button class="primary" onclick="pushCloud()">立即同步</button> <button class="secondary" onclick="logoutCloud()">退出登录</button>`:`<label class="muted">邮箱</label><input class="field" id="cloudEmail" type="email" autocomplete="email" placeholder="你的邮箱"><label class="muted">密码</label><input class="field" id="cloudPassword" type="password" autocomplete="current-password" placeholder="至少6位"><button class="primary" onclick="loginCloud()">登录</button> <button class="secondary" onclick="registerCloud()">注册账号</button>`}</div><div class="module"><h3>🔔 每日未完成任务提醒</h3><p>每天晚上 <b>22:00</b>（此设备的当地时区）检查当天 To do list；如果仍有未完成任务，就发送「你今天还有 n 项任务没有完成」通知。全部完成时不会提醒。</p>${cloudSession?`<button class="primary" onclick="enableTodoReminder()">开启 22:00 提醒</button> <button class="secondary" onclick="disableTodoReminder()">关闭此设备提醒</button>`:`<p class="footnote">请先登录云端账号，再开启提醒。</p>`}<p class="footnote">需要允许通知权限，并在 Supabase 完成一次后台推送配置。iPhone 请从添加到主屏幕的 App 图标打开后开启。</p></div><div class="module"><h3>数据备份与恢复</h3><p>建议仍保留一份本地 JSON 备份，作为额外保险。</p><button class="primary" onclick="backup()">导出数据备份</button> <label class="btn">导入备份<input type="file" accept="application/json" hidden onchange="restore(event)"></label></div><div class="module"><h3>学习模块管理</h3><p>开始学习日期独立记录；撤销开始后不再生成新任务，已完成进度会保留。</p></div><p class="footnote">登录后，学习数据会自动保存到 Supabase 云端。请勿与他人共用账号。</p></main>`}
+function me(){return `<main class="wrap"><div class="section">我的设置</div><div class="module"><h3>☁️ 云端账号与自动同步</h3><p>登录同一个账号，即可在不同设备读取学习进度、每日打卡和兴趣收藏。</p><p class="pill">${esc(cloudStatus)}</p>${cloudSession?`<p>当前账号：${esc(cloudSession.user.email||"")}</p><button class="primary" onclick="pushCloud()">立即同步</button> <button class="secondary" onclick="logoutCloud()">退出登录</button>`:`<label class="muted">邮箱</label><input class="field" id="cloudEmail" type="email" autocomplete="email" placeholder="你的邮箱"><label class="muted">密码</label><input class="field" id="cloudPassword" type="password" autocomplete="current-password" placeholder="至少6位"><button class="primary" onclick="loginCloud()">登录</button> <button class="secondary" onclick="registerCloud()">注册账号</button>`}</div><div class="module"><h3>数据备份与恢复</h3><p>建议仍保留一份本地 JSON 备份，作为额外保险。</p><button class="primary" onclick="backup()">导出数据备份</button> <label class="btn">导入备份<input type="file" accept="application/json" hidden onchange="restore(event)"></label></div><div class="module"><h3>学习模块管理</h3><p>开始学习日期独立记录；撤销开始后不再生成新任务，已完成进度会保留。</p></div><p class="footnote">登录后，学习数据会自动保存到 Supabase 云端。请勿与他人共用账号。</p></main>`}
 function backup(){let b=new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="2027-growth-backup.json";a.click();URL.revokeObjectURL(a.href)}
 function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{const imported=JSON.parse(r.result);state={...structuredClone(BASE),...imported};state.interests={...structuredClone(BASE.interests),...(imported.interests||{})};Object.values(state.interests).forEach(a=>a.forEach(x=>{if(typeof x.completed!=="boolean")x.completed=x.status==="已完成";if(x.completed)x.status="已完成";}));save();alert("备份恢复成功");render()}catch(err){alert("文件格式不正确")}};r.readAsText(f)}
 function render(){const app=document.getElementById("app");let content=page==="home"?home():page==="japanese"?japanese():page==="coding"?coding():page==="english"?english():page==="interests"?interests():page==="interestCategory"?interestCategoryPage():page==="detail"?detail():page==="add"?addPage():page==="stats"?stats():me();app.innerHTML=content;document.querySelectorAll("[data-nav]").forEach(b=>{b.classList.toggle("active",b.dataset.nav===page);b.onclick=()=>{page=b.dataset.nav;render()}})}

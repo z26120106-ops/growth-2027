@@ -52,35 +52,3 @@ self.addEventListener("fetch", event => {
     }
   })());
 });
-
-
-self.addEventListener("push", event => {
-  let payload = {};
-  try { payload = event.data ? event.data.json() : {}; } catch (_) { payload = { body: event.data ? event.data.text() : "你今天还有未完成的任务。" }; }
-  const title = payload.title || "To do list 提醒";
-  const options = {
-    body: payload.body || "你今天还有未完成的任务，记得检查一下今天的 To do list。",
-    icon: "./icon-192.png",
-    badge: "./icon-192.png",
-    tag: "growth2027-daily-todo",
-    renotify: false,
-    data: { url: payload.url || "./" }
-  };
-  event.waitUntil(self.registration.showNotification(title, options));
-});
-
-self.addEventListener("notificationclick", event => {
-  event.notification.close();
-  const target = new URL(event.notification.data?.url || self.registration.scope, self.location.origin).href;
-  event.waitUntil((async () => {
-    const clientsList = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const client of clientsList) {
-      if (client.url.startsWith(self.location.origin) && "focus" in client) {
-        await client.focus();
-        if ("navigate" in client) await client.navigate(target);
-        return;
-      }
-    }
-    if (self.clients.openWindow) await self.clients.openWindow(target);
-  })());
-});
