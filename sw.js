@@ -1,4 +1,4 @@
-const CACHE = "growth-2027-v13";
+const CACHE = "growth-2027-v14";
 const CORE = [
   "./",
   "./index.html",
