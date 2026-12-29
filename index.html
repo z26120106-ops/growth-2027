@@ -173,7 +173,8 @@ function tasksForDate(date){
  // 自定义任务：首次查看某天时固定当天的子任务清单，避免勾选后任务自动跳位。
  state.customTasks??=[];state.customDailyPlan??={};state.customCheckins??={};
  for(const task of state.customTasks){
-  if(!task.startDate||date<task.startDate)continue;
+  const customStart=state.started?.["custom-"+task.id];
+  if(!customStart||date<customStart)continue;
   if(task.type==="checkin"){
    add("ctask-check-"+task.id,task.section,task.name,"日历打卡任务","打卡");
   }else{
@@ -381,14 +382,17 @@ function setInterestStatus(t,i,v){state.interests[t][i].status=v;save();render()
 
 function customTaskSection(section){
  const list=(state.customTasks||[]).filter(t=>t.section===section);
- return `<section class="panel"><div class="row"><b>自定义任务</b><button class="primary" onclick="openCustomCreate('${section}')">＋ 创建任务</button></div>${list.map(t=>customTaskCard(t)).join("")||'<div class="empty">还没有自定义任务，点击上方按钮创建。</div>'}</section>`;
+ return `<div class="row" style="margin:18px 0 10px"><button class="primary" onclick="openCustomCreate('${section}')">＋ 创建任务</button></div>${list.map(t=>customTaskCard(t)).join("")}`;
 }
 function customTaskCard(t){
  const done=(state.completed["ctask-"+t.id]||[]).length,total=(t.items||[]).length;
  const checked=Object.values(state.customCheckins?.[t.id]||{}).filter(Boolean).length;
  const pct=t.type==="checkin"?Math.min(100,checked?100:0):(total?Math.round(done/total*100):0);
- return `<div class="module custom-task-card"><div class="row"><h3>${esc(t.name)}</h3><span class="pill">${t.type==="checkin"?"日历打卡":"进度任务"}</span></div><p>${esc(t.startDate)} 开始${t.type==="progress"?` · 每天 ${t.dailyTarget} 项 · ${done}/${total} 已完成`:` · 已打卡 ${checked} 天`}</p>${t.type==="progress"?`<div class="bar"><i style="width:${pct}%"></i></div>`:""}<div class="custom-task-actions"><button class="secondary" onclick="openCustomTask('${t.id}')">查看任务</button><button class="secondary" onclick="editCustomTask('${t.id}')">编辑</button><button class="secondary" onclick="deleteCustomTask('${t.id}')">删除</button></div></div>`;
+ const started=!!state.started?.["custom-"+t.id];
+ return `<div class="module"><div class="row"><h3>${esc(t.name)}</h3><span class="pill">${started?"已开始":"未开始"}</span></div><p>${t.type==="progress"?`共 ${total} 项 · 勾选完成后自动统计进度`:"日历打卡 · 自动统计打卡天数"}${started?` · 开始日期：${esc(state.started["custom-"+t.id])}`:""}</p>${started?`${t.type==="progress"?`<div class="bar"><i style="width:${pct}%"></i></div>`:`<p>已累计打卡 ${checked} 天</p>`}<div class="custom-task-actions"><button class="secondary" onclick="openCustomTask('${t.id}')">查看任务与进度</button><button class="secondary" onclick="pauseCustomTask('${t.id}')">撤销开始</button><button class="secondary" onclick="editCustomTask('${t.id}')">编辑</button><button class="secondary" onclick="deleteCustomTask('${t.id}')">删除</button></div>`:`<div class="row"><input class="field" style="width:auto;flex:1;margin:0" type="date" id="custom-start-${t.id}" value="${selectedDate}"><button class="primary" onclick="startCustomTask('${t.id}')">开始学习</button></div><div class="custom-task-actions"><button class="secondary" onclick="editCustomTask('${t.id}')">编辑</button><button class="secondary" onclick="deleteCustomTask('${t.id}')">删除</button></div>`}</div>`;
 }
+function startCustomTask(id){const t=(state.customTasks||[]).find(x=>x.id===id);if(!t)return;const date=document.getElementById("custom-start-"+id)?.value||selectedDate;state.started??={};state.started["custom-"+id]=date;t.startDate=date;save();render()}
+function pauseCustomTask(id){if(!confirm("确定撤销该任务的开始状态吗？已完成进度和打卡记录会保留。"))return;delete state.started["custom-"+id];save();render()}
 function openCustomCreate(section){sub=section;page="customCreate";render()}
 function customCreatePage(){
  const section=sub||"日语";
