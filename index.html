@@ -392,7 +392,7 @@ function customTaskCard(t){
 function openCustomCreate(section){sub=section;page="customCreate";render()}
 function customCreatePage(){
  const section=sub||"日语";
- return `<main class="wrap"><button class="secondary" onclick="page=customBackPage('${section}');render()">← 返回${section}</button><div class="section">创建自定义任务</div><div class="module"><label>任务名称</label><input class="field" id="ctName" maxlength="60" placeholder="例如：日语听力练习"><label>任务类型</label><select class="field" id="ctType" onchange="document.getElementById('ctProgressFields').classList.toggle('hidden',this.value!=='progress');document.getElementById('ctCheckinHint').classList.toggle('hidden',this.value!=='checkin')"><option value="checkin">日历打卡</option><option value="progress">进度条任务</option></select><label>开始日期</label><input class="field" type="date" id="ctStart" value="${selectedDate}"><div id="ctCheckinHint" class="form-hint">开始日期当天起，每天会在首页 To do list 出现一项打卡任务。</div><div id="ctProgressFields" class="hidden"><label>每天计划完成几个小任务？</label><input class="field" type="number" id="ctDaily" min="1" max="30" value="2"><label>任务目录结构</label><select class="field" id="ctStructure"><option value="flat">直接添加小任务（类似新概念英语）</option><option value="nested">按子目录分组（类似 Java）</option></select><label>小任务清单</label><textarea class="field" id="ctItems" rows="8" placeholder="每行一个小任务，例如：\n第1课\n第2课\n第3课\n\n如果选择子目录分组，使用“目录名/小任务名”：\n入门/认识开发环境\n入门/变量\n判断/if语句"></textarea><div class="form-hint">分组模式下，每行使用「目录名/小任务名」。每行都会成为可单独勾选的小任务。</div></div><button class="primary" onclick="createCustomTask('${section}')">保存并创建</button></div></main>`;
+ return `<main class="wrap"><button class="secondary" onclick="page=customBackPage('${section}');render()">← 返回${section}</button><div class="section">创建自定义任务</div><div class="module"><label>任务名称</label><input class="field" id="ctName" maxlength="60" placeholder="例如：新概念英语1"><label>任务类型</label><select class="field" id="ctType" onchange="document.getElementById('ctProgressFields').classList.toggle('hidden',this.value!=='progress');document.getElementById('ctCheckinHint').classList.toggle('hidden',this.value!=='checkin')"><option value="checkin">日历打卡</option><option value="progress">进度条任务</option></select><label>开始日期</label><input class="field" type="date" id="ctStart" value="${selectedDate}"><div id="ctCheckinHint" class="form-hint">开始日期当天起，每天会在首页 To do list 出现一项打卡任务。</div><div id="ctProgressFields" class="hidden"><label>每天计划完成几个小任务？</label><input class="field" type="number" id="ctDaily" min="1" max="30" value="2"><label>目录结构</label><select class="field" id="ctStructure" onchange="document.getElementById('ctFlatFields').classList.toggle('hidden',this.value!=='flat');document.getElementById('ctNestedFields').classList.toggle('hidden',this.value!=='nested')"><option value="flat">只输入总数量，自动生成编号清单（类似新概念英语）</option><option value="nested">按子目录分组（类似 Java）</option></select><div id="ctFlatFields"><label>总共多少个小任务？</label><input class="field" type="number" id="ctCount" min="1" max="2000" value="30" placeholder="例如：144"><div class="form-hint">创建后自动生成 1、2、3…… 的勾选清单，不需要逐条输入。</div></div><div id="ctNestedFields" class="hidden"><label>子目录及小任务</label><textarea class="field" id="ctItems" rows="8" placeholder="每行一个小任务，格式为：目录名/小任务名\n例如：\n入门/认识开发环境\n入门/变量\n判断/if语句"></textarea><div class="form-hint">每行使用「目录名/小任务名」，创建后会按目录分组显示。</div></div></div><button class="primary" onclick="createCustomTask('${section}')">保存并创建</button></div></main>`;
 }
 function customBackPage(section){return section==="日语"?"japanese":section==="编程"?"coding":section==="英语"?"english":"interests"}
 function createCustomTask(section){
@@ -400,13 +400,20 @@ function createCustomTask(section){
  if(!name)return alert("请填写任务名称");
  const task={id:"u"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),section,name,type,startDate,items:[],dailyTarget:Math.max(1,Math.min(30,Number(document.getElementById("ctDaily")?.value)||1))};
  if(type==="progress"){
-  const lines=(document.getElementById("ctItems").value||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-  if(!lines.length)return alert("请至少填写一个小任务");
   const nested=document.getElementById("ctStructure").value==="nested";
-  for(let i=0;i<lines.length;i++){
-   let group="",itemName=lines[i];
-   if(nested){const at=lines[i].indexOf("/");if(at<1||at===lines[i].length-1)return alert("子目录模式请按“目录名/小任务名”填写："+lines[i]);group=lines[i].slice(0,at).trim();itemName=lines[i].slice(at+1).trim();}
-   task.items.push({id:"i"+(i+1),group,name:itemName});
+  if(!nested){
+   const amount=Math.max(1,Math.min(2000,Number(document.getElementById("ctCount").value)||0));
+   if(!amount)return alert("请输入小任务总数量");
+   for(let i=1;i<=amount;i++)task.items.push({id:"i"+i,group:"",name:String(i)});
+  }else{
+   const lines=(document.getElementById("ctItems").value||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+   if(!lines.length)return alert("请至少填写一个小任务");
+   for(let i=0;i<lines.length;i++){
+    const at=lines[i].indexOf("/");
+    if(at<1||at===lines[i].length-1)return alert("子目录模式请按“目录名/小任务名”填写："+lines[i]);
+    const group=lines[i].slice(0,at).trim(),itemName=lines[i].slice(at+1).trim();
+    task.items.push({id:"i"+(i+1),group,name:itemName});
+   }
   }
  }
  (state.customTasks??=[]).push(task);save();page=customBackPage(section);render();
@@ -418,7 +425,7 @@ function customDetailPage(){
  if(t.type==="checkin")return customCheckinPage(t,back);
  const doneSet=new Set(state.completed["ctask-"+t.id]||[]),total=t.items.length,doneN=doneSet.size;
  const groups=[...new Set(t.items.map(x=>x.group||""))];
- return `<main class="wrap"><button class="secondary" onclick="page='${back}';render()">← 返回${esc(t.section)}</button><div class="section">${esc(t.name)}</div><p class="muted">每天计划完成 ${t.dailyTarget} 项 · 开始日期 ${t.startDate}</p>${topTotalProgress(t.name,doneN,total,"项")}${groups.map(g=>`<div class="module">${g?`<div class="custom-group-title">${esc(g)}</div>`:""}${t.items.filter(x=>(x.group||"")===g).map(x=>`<label class="custom-task-line"><input type="checkbox" ${doneSet.has(x.id)?"checked":""} onchange="toggleCustomProgress('${t.id}','${x.id}')"><span>${esc(x.name)}</span></label>`).join("")}</div>`).join("")}</main>`;
+ return `<main class="wrap"><button class="secondary" onclick="page='${back}';render()">← 返回${esc(t.section)}</button><div class="section">${esc(t.name)}课程目录</div><p class="muted">共${total}项，勾选已完成的项目，进度会自动保存。</p>${topTotalProgress(t.name,doneN,total,"项")}${groups.map(g=>`<div class="module"><div class="course-checklist">${g?`<div class="course-checklist-title">${esc(g)}：</div>`:`<div class="course-checklist-title">完成任务：</div>`}<div class="lesson-grid">${t.items.filter(x=>(x.group||"")===g).map(x=>`<label class="lesson-check"><input type="checkbox" ${doneSet.has(x.id)?"checked":""} onchange="toggleCustomProgress('${t.id}','${x.id}')"><span>${esc(x.name)}</span></label>`).join("")}</div></div></div>`).join("")}</main>`;
 }
 function toggleCustomProgress(taskId,itemId){const key="ctask-"+taskId,items=state.completed[key]||[],wasDone=items.includes(itemId);state.completed[key]=wasDone?items.filter(x=>x!==itemId):[...items,itemId];const dailyId=key+"-"+itemId,logs=state.dailyLogs[selectedDate]||[];state.dailyLogs[selectedDate]=wasDone?logs.filter(x=>x!==dailyId):[...new Set([...logs,dailyId])];save();render()}
 function customCheckinPage(t,back){
