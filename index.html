@@ -45,7 +45,12 @@ button,.btn{cursor:pointer}button.primary,.btn{border:0;border-radius:12px;backg
 .legend-check{color:var(--green);font-weight:900;font-size:18px}
 @media(max-width:360px){.calendar-grid{gap:4px}.calendar-day{min-height:48px;border-radius:9px}}
 
-</style></head>
+
+.total-progress-panel{border:1px solid #dce8df;background:#f7faf7}
+.total-progress-panel .bar{height:10px;margin-top:10px}
+.total-progress-panel .bar i{background:var(--green)}
+.total-progress-panel p{margin:9px 0 0}
+\n</style></head>
 <body>
 <div id="app"></div>
 <nav class="nav">
@@ -134,6 +139,17 @@ function start(key){let v=document.getElementById("startdate-"+key)?.value||sele
 function pct(key,total){return Math.max(0,Math.min(100,Math.round(count(key)/total*100)||0))}
 function courseDone(course){const rows=course==="Java"?JAVA:C;return rows.reduce((sum,_,i)=>sum+count(course+"-"+i),0)}
 function courseTotal(course){return (course==="Java"?JAVA:C).reduce((sum,row)=>sum+row[1],0)}
+
+function topTotalProgress(label, doneN, totalN, unit="项"){
+ const safeTotal=Math.max(1,totalN);
+ const percent=Math.max(0,Math.min(100,Math.round(doneN/safeTotal*100)));
+ return `<div class="panel total-progress-panel"><div class="row"><b>总进度</b><b>${doneN} / ${totalN} ${unit}</b></div><div class="bar total-progress-bar"><i style="width:${percent}%"></i></div><p class="muted">${label} · ${percent}% 已完成</p></div>`;
+}
+function languageCourseProgress(k){
+ const videoTotal=k==="N2"?30:23, examTotal=21, readTotal=k==="N2"?114:70;
+ const videoDone=count(k+"-video"), examDone=count(k+"-exam"), readDone=count(k+"-read");
+ return {done:videoDone+examDone+readDone,total:videoTotal+examTotal+readTotal};
+}
 function moduleCard(key,title,desc){let s=state.started[key];return `<div class="module"><div class="row"><h3>${title}</h3><span class="pill">${s?"已开始":"未开始"}</span></div><p>${desc}${s?" · 开始日期："+s:""}</p>${s?`<button class="secondary" onclick="openSub('${key}')">查看课程与进度</button> <button class="secondary" onclick="pause('${key}')">撤销开始</button>`:`<div class="row"><input class="field" style="width:auto;flex:1;margin:0" type="date" id="startdate-${key}" value="${selectedDate}"><button class="primary" onclick="start('${key}')">开始学习</button></div>`}</div>`}
 function pause(k){if(!confirm(`确定撤销「${k}」的开始状态吗？撤销后将从首页每日 To-do List 中移除该模块；已完成的小节和历史记录会保留。之后可以重新选择开始日期。`))return;delete state.started[k];save();render()}
 function openSub(k){sub=k;page="detail";render()}
@@ -219,11 +235,11 @@ function detail(){
  if(sub==="vocab-record")return `<main class="wrap"><button class="secondary" onclick="sub='vocab';render()">← 返回日语单词</button><div class="section">单词记录</div><input class="field" id="noteTitle" placeholder="单词或短语"><textarea class="field" id="noteText" placeholder="学习备注、内容或时长"></textarea><button class="primary" onclick="saveNote('vocab')">保存记录</button></main>`;
  if(sub==="listening")return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button><div class="section">听力记录</div><input class="field" id="noteTitle" placeholder="听力材料名称"><textarea class="field" id="noteText" placeholder="学习备注、内容或时长"></textarea><button class="primary" onclick="saveNote('listening')">保存记录</button>${state.notes.filter(x=>x.type==="listening").map(x=>`<div class="module"><b>${esc(x.title)}</b><p>${esc(x.text)}</p></div>`).join("")}</main>`;
  let isLang=["N3","N2","N1","大家的日语"].includes(sub),arr=sub==="Java"?JAVA:sub==="C语言"?C:[];
- if(sub==="新概念英语1")return `<main class="wrap"><button class="secondary" onclick="page='english';render()">← 返回英语</button><div class="section">新概念英语1课程目录</div><p class="muted">共144课，勾选已完成的课次，进度会自动保存。</p><div class="module"><div class="row"><b>总进度</b><b>${count("新概念英语1")} / 144 课</b></div><div class="bar"><i style="width:${pct("新概念英语1",144)}%"></i></div><p class="muted">${pct("新概念英语1",144)}% 已完成</p><div class="course-checklist"><div class="course-checklist-title">完成课程：</div><div class="lesson-grid">${Array.from({length:144},(_,j)=>`<label class="lesson-check"><input type="checkbox" ${((state.completed["新概念英语1"]||[]).includes(j+1))?"checked":""} onchange="done('新概念英语1',${j+1})"><span>${j+1}</span></label>`).join("")}</div></div></div></main>`;
+ if(sub==="新概念英语1")return `<main class="wrap"><button class="secondary" onclick="page='english';render()">← 返回英语</button><div class="section">新概念英语1课程目录</div><p class="muted">共144课，勾选已完成的课次，进度会自动保存。</p>${topTotalProgress("新概念英语1",count("新概念英语1"),144,"课")}<div class="module"><div class="course-checklist"><div class="course-checklist-title">完成课程：</div><div class="lesson-grid">${Array.from({length:144},(_,j)=>`<label class="lesson-check"><input type="checkbox" ${((state.completed["新概念英语1"]||[]).includes(j+1))?"checked":""} onchange="done('新概念英语1',${j+1})"><span>${j+1}</span></label>`).join("")}</div></div></div></main>`;
  if(sub==="N3")return checklistPage("N3",41,"视频讲解");
  if(sub==="大家的日语")return checklistPage("大家的日语",50,"课程");
- if(sub==="N2"||sub==="N1")return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button><div class="section">${sub}学习</div>${checklistPageInner(sub+"-video",sub==="N2"?30:23,"视频讲解")}${count(sub+"-video")>=(sub==="N2"?30:23)?checklistPageInner(sub+"-exam",21,"真题讲解"): `<div class="empty">完成全部视频后，解锁真题和阅读任务。</div>`}${count(sub+"-video")>=(sub==="N2"?30:23)?checklistPageInner(sub+"-read",sub==="N2"?114:70,"阅读题讲解"):""}</main>`;
- return `<main class="wrap"><button class="secondary" onclick="page='coding';render()">← 返回编程</button><div class="section">${sub}课程目录</div><p class="muted">勾选已完成的小节，进度会自动保存。</p>${arr.map(([name,n],i)=>{let key=sub+"-"+i;return `<div class="module"><div class="row"><b>${name}</b><span class="muted">${count(key)} / ${n}</span></div><div class="bar"><i style="width:${pct(key,n)}%"></i></div><div class="course-checklist"><div class="course-checklist-title">完成小节：</div><div class="lesson-grid">${Array.from({length:n},(_,j)=>`<label class="lesson-check"><input type="checkbox" ${((state.completed[key]||[]).includes(j+1))?"checked":""} onchange="done('${key}',${j+1})"><span>${j+1}</span></label>`).join("")}</div></div></div>`}).join("")}<div class="panel"><b>总进度：${courseDone(sub)} / ${courseTotal(sub)} 小节</b><div class="bar"><i style="width:${Math.round(courseDone(sub)/courseTotal(sub)*100)}%"></i></div><p class="muted">${Math.round(courseDone(sub)/courseTotal(sub)*100)}% 已完成</p></div></main>`;
+ if(sub==="N2"||sub==="N1"){const p=languageCourseProgress(sub);return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button><div class="section">${sub}学习</div>${topTotalProgress(sub,p.done,p.total,"项")}${checklistPageInner(sub+"-video",sub==="N2"?30:23,"视频讲解")}${count(sub+"-video")>=(sub==="N2"?30:23)?checklistPageInner(sub+"-exam",21,"真题讲解"): `<div class="empty">完成全部视频后，解锁真题和阅读任务。</div>`}${count(sub+"-video")>=(sub==="N2"?30:23)?checklistPageInner(sub+"-read",sub==="N2"?114:70,"阅读题讲解"):""}</main>`;}
+ return `<main class="wrap"><button class="secondary" onclick="page='coding';render()">← 返回编程</button><div class="section">${sub}课程目录</div><p class="muted">勾选已完成的小节，进度会自动保存。</p>${topTotalProgress(sub,courseDone(sub),courseTotal(sub),"小节")}${arr.map(([name,n],i)=>{let key=sub+"-"+i;return `<div class="module"><div class="row"><b>${name}</b><span class="muted">${count(key)} / ${n}</span></div><div class="bar"><i style="width:${pct(key,n)}%"></i></div><div class="course-checklist"><div class="course-checklist-title">完成小节：</div><div class="lesson-grid">${Array.from({length:n},(_,j)=>`<label class="lesson-check"><input type="checkbox" ${((state.completed[key]||[]).includes(j+1))?"checked":""} onchange="done('${key}',${j+1})"><span>${j+1}</span></label>`).join("")}</div></div></div>`}).join("")}<div class="panel"><b>总进度：${courseDone(sub)} / ${courseTotal(sub)} 小节</b><div class="bar"><i style="width:${Math.round(courseDone(sub)/courseTotal(sub)*100)}%"></i></div><p class="muted">${Math.round(courseDone(sub)/courseTotal(sub)*100)}% 已完成</p></div></main>`;
 }
 
 function vocabCalendarPage(){
@@ -316,7 +332,7 @@ function keyboardStreak(anchor){
  return n;
 }
 
-function checklistPage(k,n,label){return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button>${checklistPageInner(k,n,label)}</main>`}
+function checklistPage(k,n,label){let d=count(k);return `<main class="wrap"><button class="secondary" onclick="page='japanese';render()">← 返回日语</button>${topTotalProgress(k,d,n,label)}${checklistPageInner(k,n,label)}</main>`}
 function checklistPageInner(k,n,label){let doneN=count(k);return `<div class="module"><div class="row"><h3>${k.replace("-video","").replace("-exam","").replace("-read","")} · ${label}</h3><b>${doneN}/${n}</b></div><div class="bar"><i style="width:${Math.round(doneN/n*100)}%"></i></div>${Array.from({length:n},(_,i)=>`<label class="listitem"><input type="checkbox" ${((state.completed[k]||[]).includes(i+1))?"checked":""} onchange="done('${k}',${i+1})"><span>${label} ${i+1}</span></label>`).join("")}</div>`}
 function saveNote(type){state.notes.push({type,title:document.getElementById("noteTitle").value,text:document.getElementById("noteText").value,date:selectedDate});save();render()}
 function addPage(){
