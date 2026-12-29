@@ -212,12 +212,6 @@ function home(){
  <section class="panel"><div class="panelhead"><div class="todo-head"><span>To do list</span><button class="todo-add" type="button" aria-label="添加今日待办" onclick="quickAddTask()">＋</button></div><span style="color:var(--green);font-size:14px">${completed} / ${tasks.length+custom.length} 已完成</span></div>
  ${tasks.length+custom.length?tasks.map(t=>`<label class="task"><input type="checkbox" ${((state.dailyLogs[selectedDate]||[]).includes(t.id))?"checked":""} onchange="toggleDaily('${t.id}')"><span class="taskmain">${esc(t.name)}<small>${esc(t.detail)}</small></span><span class="tasktime">${esc(t.time)}</span></label>`).join("")+custom.map((t,i)=>`<div class="task custom-task"><input type="checkbox" ${t.done?"checked":""} onchange="toggleCustom(${i})"><span class="taskmain">${esc(t.name)}<small>自定义任务</small></span><button class="task-delete" type="button" aria-label="删除任务" title="删除任务" onclick="deleteCustom(${i})">×</button></div>`).join(""):`<div class="empty">还没有开始学习模块。进入日语或编程，点击「开始学习」后，任务会出现在这里。</div>`}
  </section>
- <div class="grid">
- <button class="tile jp" onclick="page='japanese';render()"><span class="ico">▤</span><strong>日语　›</strong><small>单词 / 语法 / 听力</small></button>
- <button class="tile code" onclick="page='coding';render()"><span class="ico">〈/〉</span><strong>编程　›</strong><small>Java / C语言</small></button>
- <button class="tile en" onclick="page='english';render()"><span class="ico">◎</span><strong>英语　›</strong><small>学习记录</small></button>
- <button class="tile fun" onclick="page='interests';render()"><span class="ico">▣</span><strong>兴趣　›</strong><small>电影 / 电视 / 书籍</small></button></div>
- <section class="panel"><div class="panelhead">▥ 学习进度 <span class="muted" onclick="page='stats';render()">查看全部 ›</span></div><div class="progressgrid">${[['日语',japanesePct()],['编程',codingPct()],['英语',englishPct()],['兴趣',interestPct()]].map(([n,v])=>`<div>${n}<b>${v}%</b><div class="bar"><i style="width:${v}%"></i></div></div>`).join("")}</div></section>
  </main>`;
 }
 function toggleDaily(id){
@@ -362,8 +356,14 @@ function checklistPage(k,n,label){let d=count(k);return `<main class="wrap"><but
 function checklistPageInner(k,n,label){let doneN=count(k);return `<div class="module"><div class="row"><h3>${k.replace("-video","").replace("-exam","").replace("-read","")} · ${label}</h3><b>${doneN}/${n}</b></div><div class="bar"><i style="width:${Math.round(doneN/n*100)}%"></i></div>${Array.from({length:n},(_,i)=>`<label class="listitem"><input type="checkbox" ${((state.completed[k]||[]).includes(i+1))?"checked":""} onchange="done('${k}',${i+1})"><span>${label} ${i+1}</span></label>`).join("")}</div>`}
 function saveNote(type){state.notes.push({type,title:document.getElementById("noteTitle").value,text:document.getElementById("noteText").value,date:selectedDate});save();render()}
 function addPage(){
- const ideas=[...(state.ideas||[])].sort((a,b)=>new Date(b.createdAt||0)-new Date(a.createdAt||0));
- return `<main class="wrap"><div class="section">我想做的事 ✨</div><p class="muted">突然想到什么，就随手记下来吧。这里不需要安排日期或完成任务。</p><div class="module"><h3>记下一个新想法</h3><textarea class="field" id="newIdea" rows="3" placeholder="例如：想去日本看一次樱花……"></textarea><button class="primary" onclick="addIdea()">＋ 收集这个想法</button></div><div class="section" style="font-size:18px;margin-top:20px">我的想法 <span class="muted" style="font-weight:500">（${ideas.length}）</span></div>${ideas.map(x=>{const i=state.ideas.indexOf(x);return `<div class="module idea-card"><div style="white-space:pre-wrap;overflow-wrap:anywhere;font-weight:650">${esc(x.text)}</div><p class="muted" style="margin:9px 0 0">${esc(formatIdeaDate(x.createdAt))}</p><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="secondary" onclick="editIdea(${i})">编辑</button><button class="secondary" onclick="deleteIdea(${i})">删除</button></div></div>`}).join("")||`<div class="empty">这里还空着。把突然冒出来的想法记在这里吧 ✨</div>`}</main>`;
+ return `<main class="wrap"><div class="section">学习分类与进度 📚</div><p class="muted">选择学习方向，进入对应板块继续学习。</p>
+ <div class="grid">
+ <button class="tile jp" onclick="page='japanese';render()"><span class="ico">▤</span><strong>日语　›</strong><small>单词 / 语法 / 听力</small></button>
+ <button class="tile code" onclick="page='coding';render()"><span class="ico">〈/〉</span><strong>编程　›</strong><small>Java / C语言</small></button>
+ <button class="tile en" onclick="page='english';render()"><span class="ico">◎</span><strong>英语　›</strong><small>学习记录</small></button>
+ <button class="tile fun" onclick="page='interests';render()"><span class="ico">▣</span><strong>兴趣　›</strong><small>电影 / 电视 / 书籍</small></button></div>
+ <section class="panel"><div class="panelhead">▥ 学习进度 <span class="muted" onclick="page='stats';render()">查看全部 ›</span></div><div class="progressgrid">${[['日语',japanesePct()],['编程',codingPct()],['英语',englishPct()],['兴趣',interestPct()]].map(([n,v])=>`<div>${n}<b>${v}%</b><div class="bar"><i style="width:${v}%"></i></div></div>`).join("")}</div></section>
+ </main>`;
 }
 function formatIdeaDate(value){if(!value)return "记录时间未知";const d=new Date(value);if(Number.isNaN(d.getTime()))return "记录时间未知";return d.toLocaleString("zh-CN",{year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).replaceAll("/",".")}
 function addIdea(){const el=document.getElementById("newIdea"),text=el.value.trim();if(!text)return alert("先写下你想到的事情吧");(state.ideas??=[]).push({text,createdAt:new Date().toISOString()});save();render()}
